@@ -1189,6 +1189,7 @@ var step = 0;
 // 音量は1〜10段階。5が今までの大きさ（BGM 0.13 / 効果音 0.5）になる。
 var bgmVolume = 5;
 var sfxVolume = 5;
+var voiceVolume = 5;
 var BGM_DUCK_RATIO = 0.025 / 0.13; // 読み上げ・音声認識中はこの割合まで下げる
 function clampVolume(v) {
   v = Math.round(Number(v));
@@ -1204,6 +1205,9 @@ function setSfxVolume(v) {
     sfxGain.gain.setTargetAtTime(sfxOn ? sfxLevel() : 0, ctx.currentTime, 0.03);
   }
 }
+// 読み上げ音声（録音・TTS共通）。5で今までと同じ大きさ（1.0）、1で0.2、10で2.0。
+function voiceLevel() { return voiceVolume / 5; }
+function setVoiceVolume(v) { voiceVolume = clampVolume(v); applyVoiceGain(); }
 
 function ensureCtx() {
   if (typeof window === "undefined") return null;
@@ -2048,7 +2052,7 @@ function defaultState(){
   return {
     day:1, minutes:7*60, phase:"sleeping", location:"home", money:50000,
     hunger:55, thirst:55, inventory:{bread:1, water:1}, learned:{}, learnedWords:[],
-    goalsDone:[], buysToday:0, wentOut:false, mode:"voice", bgmOn:true, sfxOn:true, bgmVolume:5, sfxVolume:5,
+    goalsDone:[], buysToday:0, wentOut:false, mode:"voice", bgmOn:true, sfxOn:true, bgmVolume:5, sfxVolume:5, voiceVolume:5,
     townsfolk:{}, townsfolkPlacement:null, playCounts:{},
     stats:{spoken:0, bought:0, busRides:0, overshoots:0}
   };
@@ -2071,6 +2075,7 @@ try{
     if(parsed.sfxVolume === undefined && parsed.sfxOn === false) base.sfxVolume = 1;
     base.bgmVolume = clampVolume(base.bgmVolume);
     base.sfxVolume = clampVolume(base.sfxVolume);
+    base.voiceVolume = clampVolume(base.voiceVolume);
     base.bgmOn = true;
     base.sfxOn = true;
     state = base;
@@ -2304,7 +2309,37 @@ function ensurePlacement(){
 // 埋め込み録音音声があればそれを、なければ韓国語TTSで読み上げる。
 // 再生中はBGMを下げる（ducking）。
 var audioEl = null;
+var voiceGainNode = null;
+var voiceSourceNode = null;
 var npcVoiceTimer = null;
+// 録音音声の再生中にも音量変更をすぐ反映する。
+// ゲイン経由なら5より大きく（最大2.0）できる。経由できない環境では要素のvolumeで代用（最大1.0）。
+function applyVoiceGain(){
+  if(ctx && voiceGainNode){
+    voiceGainNode.gain.setTargetAtTime(voiceLevel(), ctx.currentTime, 0.03);
+  }else if(audioEl){
+    audioEl.volume = Math.min(1, voiceLevel());
+  }
+}
+function ensureVoiceGraph(){
+  if(voiceSourceNode){ ensureCtx(); return true; }
+  if(!audioEl) return false;
+  var c = ensureCtx();
+  // AudioContextがまだ動いていない間は経由させない（無音になるため）。次の再生で再試行する。
+  if(!c || c.state !== "running") return false;
+  try{
+    voiceGainNode = c.createGain();
+    voiceGainNode.gain.value = voiceLevel();
+    voiceSourceNode = c.createMediaElementSource(audioEl);
+    voiceSourceNode.connect(voiceGainNode).connect(c.destination);
+    audioEl.volume = 1;
+    return true;
+  }catch(e){
+    voiceGainNode = null;
+    voiceSourceNode = null;
+    return false;
+  }
+}
 var replayLines = {};
 function cancelScheduledLineAudio(){
   if(npcVoiceTimer){ clearTimeout(npcVoiceTimer); npcVoiceTimer = null; }
@@ -2322,6 +2357,7 @@ function speakKorean(text){
   var u = new SpeechSynthesisUtterance(text);
   u.lang = "ko-KR";
   u.rate = 0.92;
+  u.volume = Math.min(1, voiceLevel());
   var voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
   for(var i = 0; i < voices.length; i++){
     if(voices[i].lang && voices[i].lang.toLowerCase().indexOf("ko") === 0){
@@ -2348,6 +2384,8 @@ function playAudio(id){
     audioEl.onerror = function(){ setBgmDucked(false); };
   }
   audioEl.pause();
+  ensureVoiceGraph();
+  applyVoiceGain();
   audioEl.src = AUDIO_DATA[id];
   setBgmDucked(true);
   var p = audioEl.play();
@@ -3252,6 +3290,17 @@ function previewSfxVolume(){
   lastSfxPreviewAt = Date.now();
   sfxTap();
 }
+var voicePreviewTimer = null;
+var lastVoicePreviewValue = null;
+var lastVoicePreviewAt = 0;
+function previewVoiceVolume(){
+  if(voiceVolume === lastVoicePreviewValue
+      && Date.now() - lastVoicePreviewAt < 1500) return;
+  lastVoicePreviewValue = voiceVolume;
+  lastVoicePreviewAt = Date.now();
+  cancelScheduledLineAudio();
+  playAudio("phrase-hello"); // 「안녕하세요」を今の音量で一度流す
+}
 function volumeInput(kind, el){
   var v = clampVolume(el.value);
   el.value = v;
@@ -3264,6 +3313,14 @@ function volumeInput(kind, el){
     state = Object.assign({}, state, {bgmVolume:v, bgmOn:true});
     setBgmEnabled(true);
     setBgmVolume(v);
+  }else if(kind === "voice"){
+    state = Object.assign({}, state, {voiceVolume:v});
+    setVoiceVolume(v);
+    if(voicePreviewTimer) clearTimeout(voicePreviewTimer);
+    voicePreviewTimer = setTimeout(function(){
+      voicePreviewTimer = null;
+      previewVoiceVolume();
+    }, 450);
   }else{
     state = Object.assign({}, state, {sfxVolume:v, sfxOn:true});
     setSfxVolume(v);
@@ -3276,6 +3333,10 @@ function volumeChange(kind, el){
   volumeInput(kind, el);
   // 指を離したとき、最後の大きさでもう一度確認できるようにする
   if(kind === "sfx" && Date.now() - lastSfxPreviewAt > 150) previewSfxVolume();
+  if(kind === "voice"){
+    if(voicePreviewTimer){ clearTimeout(voicePreviewTimer); voicePreviewTimer = null; }
+    previewVoiceVolume();
+  }
 }
 function openBook(){ sfxPop(); showBook = true; render(); }
 function closeBook(){ sfxClose(); showBook = false; confirmReset = false; render(); }
@@ -3313,9 +3374,10 @@ function volumeHTML(kind, label, value){
 }
 function render(){
   ensurePlacement();
-  /* BGM・効果音の音量と場面を反映 */
+  /* BGM・効果音・音声の音量と場面を反映 */
   setBgmVolume(state.bgmVolume);
   setSfxVolume(state.sfxVolume);
+  setVoiceVolume(state.voiceVolume);
   setSfxEnabled(state.sfxOn);
   setBgmEnabled(state.bgmOn);
   var nightBgm = state.minutes >= 20*60 || state.phase === "dayEnd";
@@ -3363,6 +3425,7 @@ function render(){
     + '<span class="soundrow">'
     + volumeHTML("bgm", "♪ BGM", state.bgmVolume)
     + volumeHTML("sfx", "効果音", state.sfxVolume)
+    + volumeHTML("voice", "音声", state.voiceVolume)
     + '<span class="soundnote">音は最初のタップから流れるよ</span></span>'
     + '<div class="meters">'
     + meterHTML("お腹", state.hunger, "#f08c2e")
@@ -3382,7 +3445,7 @@ function render(){
     + 'バスは降りるときに言えないと次の町へ行ってしまうので注意。ヒントは段階的に開けるよ。'
     + '入力パネルの「閉じる」を押すと、行動を実行せずに戻って別のことを選べる（バス降車の制限時間だけは閉じても進むよ）。'
     + 'お店や公園に着いたときと、町の人をタップしたときは、相手が最初に韓国語で話しかけてくれるよ。返事も自動で流れる。お店では「세 개 사요（3個買います）」のように数を付けて買うこともできるよ。'
-    + 'BGMと効果音の大きさは上のスライダーで1〜10段階に変えられる。'
+    + 'BGM・効果音・音声の大きさは上のスライダーで1〜10段階に変えられる。'
     + '町マップには町の人がランダムに出ていて、タップすると会話できるよ。まだ友達じゃない人とは敬語で話そう。'
     + '同じ人と3回話すと友達になって、それからはタメ口（반말）で話すのが正解になる。'
     + '友達に敬語で話すと「あれ？友達だから敬語じゃなくていいよ」と言われるので、タメ口で言い直そう。'
