@@ -111,6 +111,11 @@ details.howto p{margin:4px 0 8px;line-height:1.65;color:var(--dim)}
 .bubble .kana-line{margin:0;font-size:12px;font-weight:700;color:#8a5a44}
 .bubble .jp-line{margin:2px 0 0;font-size:14px;color:var(--dim)}
 .bubble .listenrow{margin-top:6px}
+.openingrow{margin-bottom:14px;display:flex;align-items:flex-start;gap:10px;text-align:left}
+.openingrow>svg{flex:none}
+.openingmain{min-width:0;flex:1}
+.openingname{margin:0;font-size:14px;font-weight:900}
+.openingname .ko{font-weight:700;color:var(--dim)}
 .plainbubble{margin-top:8px;border-radius:16px;background:var(--surface-alt);padding:10px 14px}
 .plainbubble .ko-line{margin:0;font-size:18px;font-weight:900}
 .plainbubble .jp-line{margin:2px 0 0;font-size:14px;color:var(--dim)}
@@ -1963,30 +1968,113 @@ function ensurePlacement(){
   }
 }
 
-/* ===== 録音音声 ===== */
+/* ===== NPCの音声（録音音声＋韓国語TTS） ===== */
+// 埋め込み録音音声があればそれを、なければ韓国語TTSで読み上げる。
+// 再生中はBGMを下げる（ducking）。
 var audioEl = null;
+var npcVoiceTimer = null;
+var replayLines = {};
+function cancelScheduledLineAudio(){
+  if(npcVoiceTimer){ clearTimeout(npcVoiceTimer); npcVoiceTimer = null; }
+}
+function stopNpcVoice(){
+  cancelScheduledLineAudio();
+  if(audioEl) audioEl.pause();
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  setBgmDucked(false);
+}
+function speakKorean(text){
+  if(!text || !window.speechSynthesis
+      || typeof SpeechSynthesisUtterance === "undefined") return;
+  if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = "ko-KR";
+  u.rate = 0.92;
+  var voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+  for(var i = 0; i < voices.length; i++){
+    if(voices[i].lang && voices[i].lang.toLowerCase().indexOf("ko") === 0){
+      u.voice = voices[i];
+      break;
+    }
+  }
+  setBgmDucked(true);
+  u.onend = function(){ setBgmDucked(false); };
+  u.onerror = function(){ setBgmDucked(false); };
+  speechSynthesis.speak(u);
+}
+if(window.speechSynthesis && speechSynthesis.getVoices) speechSynthesis.getVoices();
 function playAudio(id){
+  if(!AUDIO_DATA[id]){
+    if(AUDIO_TEXT[id]) speakKorean(AUDIO_TEXT[id]);
+    return;
+  }
+  if(window.speechSynthesis
+      && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
   if(!audioEl){
     audioEl = new Audio();
     audioEl.onended = function(){ setBgmDucked(false); };
     audioEl.onerror = function(){ setBgmDucked(false); };
   }
   audioEl.pause();
-  if(!AUDIO_DATA[id]) return;
   audioEl.src = AUDIO_DATA[id];
   setBgmDucked(true);
   var p = audioEl.play();
   if(p && p.catch) p.catch(function(){ setBgmDucked(false); });
 }
-function listenBtnHTML(audioId, label){
+// セリフ1つ分を再生する（line: {ko, jp, kana, audioId}）
+function playLineAudio(line){
+  if(!line) return;
+  if(line.audioId && AUDIO_DATA[line.audioId]) playAudio(line.audioId);
+  else if(line.ko) speakKorean(line.ko);
+  else if(line.audioId) playAudio(line.audioId);
+}
+// NPCの最初のセリフ・返事を、効果音と重ならないよう少し遅らせて自動再生する。
+// 予約は1つだけ持ち、再描画では繰り返さない。guardがfalseなら再生しない
+// （パネルを閉じた・マイクを押した・別の場所へ移った等）。
+function scheduleLineAudio(line, delayMs, guard){
+  cancelScheduledLineAudio();
+  npcVoiceTimer = setTimeout(function(){
+    npcVoiceTimer = null;
+    if(guard && !guard()) return;
+    if(challenge && challenge.listening) return;
+    playLineAudio(line);
+  }, delayMs == null ? 450 : delayMs);
+}
+// 店・公園に着いたとき、店員／公園の人の挨拶を1回だけ自動再生する
+function scheduleGreetingVoice(loc){
+  if(!loc || !loc.npc) return;
+  var d = dialogue;
+  if(!d || d.loc !== loc.id || !d.audioId) return;
+  scheduleLineAudio({ko:d.ko, audioId:d.audioId}, 600, function(){
+    return state.phase === "awake" && state.location === loc.id
+      && dialogue === d && !challenge && !moveTarget && !personReply;
+  });
+}
+function listenBtnHTML(audioId, label, btnText){
   return '<button type="button" class="listenbtn" aria-label="'+esc(label || "韓国語の音声を聞く")+'"'
     + ' onclick="listenTap(\''+audioId+'\')">'
     + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
     + '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>'
     + '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
-    + '聞く</button>';
+    + esc(btnText || "聞く") + '</button>';
 }
-function listenTap(audioId){ sfxTap(); playAudio(audioId); }
+// 録音音声がないセリフ（名前・趣味など）もTTSで聞き直せるボタン
+function listenLineBtnHTML(line, label, btnText){
+  var key = line.audioId || ("text:" + line.ko);
+  replayLines[key] = line;
+  return '<button type="button" class="listenbtn" aria-label="'+esc(label || "韓国語の音声を聞く")+'"'
+    + ' onclick="replayTap(\''+esc(key)+'\')">'
+    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+    + '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>'
+    + '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    + esc(btnText || "聞く") + '</button>';
+}
+function listenTap(audioId){ cancelScheduledLineAudio(); sfxTap(); playAudio(audioId); }
+function replayTap(key){
+  cancelScheduledLineAudio();
+  sfxTap();
+  playLineAudio(replayLines[key]);
+}
 
 /* ===== 音声認識 ===== */
 function getSpeechRecognition(){
@@ -2087,8 +2175,15 @@ function challengeWrongRegister(){
   challenge.shake += 1;
   challenge.hint = Math.max(challenge.hint, 1);
   var fb = challenge.spec.wrongRegisterFeedback;
-  challenge.feedback = {ok:false, msg: fb ? fb.msg : "言い方が違うみたい。もう一度言ってみよう。"};
-  if(fb && fb.audioId) playAudio(fb.audioId);
+  var wrongLine = (fb && fb.audioId) ? lineById(fb.audioId) : null;
+  challenge.feedback = {ok:false,
+    msg: fb ? fb.msg : "言い方が違うみたい。もう一度言ってみよう。",
+    line: wrongLine ? {ko:wrongLine.ko, jp:wrongLine.jp, kana:wrongLine.kana, audioId:wrongLine.id} : null};
+  if(wrongLine){
+    scheduleLineAudio(challenge.feedback.line, 450, function(){
+      return !!challenge && !challenge.done && !challenge.listening;
+    });
+  }
   renderChallenge();
 }
 function challengeCheck(input){
@@ -2116,6 +2211,7 @@ function startListening(){
   rec.continuous = false;
   challenge.transcript = "";
   challenge.feedback = null;
+  stopNpcVoice();
   sfxPop();
   setBgmDucked(true);
   rec.onresult = function(e){
@@ -2161,6 +2257,7 @@ function startListening(){
 }
 function closeChallenge(){
   if(!challenge) return;
+  stopNpcVoice();
   sfxClose();
   if(challenge.rec) try{ challenge.rec.stop(); }catch(e){}
   setBgmDucked(false);
@@ -2229,6 +2326,17 @@ function renderChallenge(){
     + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
     + '<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>閉じる</button></div>'
     + '<div class="cbody">';
+  if(spec.openingLine){
+    s += '<div class="openingrow">' + npcAvatarSVG(spec.openingLook, 56)
+      + '<div class="openingmain"><p class="openingname">'+esc(spec.openingNameJp)
+      + ' <span class="ko" lang="ko">'+esc(spec.openingNameKo)+'</span></p>'
+      + '<div class="bubble"><p class="ko-line" lang="ko">'+esc(spec.openingLine.ko)+'</p>'
+      + (spec.openingLine.kana ? '<p class="kana-line">'+esc(spec.openingLine.kana)+'</p>' : '')
+      + '<p class="jp-line">'+esc(spec.openingLine.jp)+'</p>'
+      + '<div class="listenrow">'
+      + listenLineBtnHTML(spec.openingLine, spec.openingNameJp+"の韓国語をもう一度聞く", "もう一度聞く")
+      + '</div></div></div></div>';
+  }
   if(spec.timeLimitSec){
     s += '<div class="timerbox" aria-label="残り'+challenge.timeLeft+'秒">'
       + '<div class="trow"><span>バスが発車しちゃう！</span><span>あと'+challenge.timeLeft+'秒</span></div>'
@@ -2289,7 +2397,13 @@ function renderChallenge(){
   }
   if(challenge.feedback){
     s += '<p class="feedback '+(challenge.feedback.ok?"ok":"ng")+'" role="status">'
-      + esc(challenge.feedback.msg) + '</p>';
+      + esc(challenge.feedback.msg)
+      + (challenge.feedback.line
+          ? '<span style="display:block;margin-top:6px">'
+            + listenLineBtnHTML(challenge.feedback.line, "相手の韓国語をもう一度聞く", "もう一度聞く")
+            + '</span>'
+          : '')
+      + '</p>';
   }
   if(spec.timeLimitSec){
     s += '<p class="closenote red">閉じてもバスのタイマーは止まらないよ。時間切れになると次の町へ行ってしまう！</p>';
@@ -2325,6 +2439,7 @@ function tapLocation(id){
     dialogue = greetingDialogue(target, state.minutes);
     showToast("今は"+target.jp+"にいるよ。");
     render();
+    scheduleGreetingVoice(target);
     return;
   }
   moveTarget = target;
@@ -2357,6 +2472,7 @@ function chooseMove(method){
       sfxMove();
       showToast(target.jp+"に着いた！");
       render();
+      scheduleGreetingVoice(target);
     }
   });
 }
@@ -2376,8 +2492,11 @@ function askPrice(id){
       });
       dialogue = {loc:state.location, ko:line?line.ko:(p.price+"원이에요."),
         jp:fmtWon(p.price)+"です。", kana:line?line.kana:undefined, audioId:"price-"+p.price};
-      playAudio("price-"+p.price);
+      var priceDialogue = dialogue;
       render();
+      scheduleLineAudio(priceDialogue, 400, function(){
+        return dialogue === priceDialogue && !challenge;
+      });
     }
   });
 }
@@ -2407,9 +2526,13 @@ function buyItem(id){
       });
       var line = lineById("npc-thanks-reply");
       dialogue = {loc:state.location, ko:line.ko, jp:line.jp, kana:line.kana, audioId:line.id};
+      var buyDialogue = dialogue;
       sfxBuy();
       showToast(p.jp+"を買った！持ち物に入ったよ。");
       render();
+      scheduleLineAudio(buyDialogue, 450, function(){
+        return dialogue === buyDialogue && !challenge;
+      });
     }
   });
 }
@@ -2427,8 +2550,11 @@ function talkTopic(phraseId, replyLine){
       });
       var line = lineById(replyLine);
       dialogue = {loc:state.location, ko:line.ko, jp:line.jp, kana:line.kana, audioId:line.id};
-      playAudio(line.id);
+      var topicDialogue = dialogue;
       render();
+      scheduleLineAudio(topicDialogue, 400, function(){
+        return dialogue === topicDialogue && !challenge;
+      });
     }
   });
 }
@@ -2449,6 +2575,13 @@ function talkToPerson(personId){
   var target = friend ? casualPhrase : politePhrase;
   var opposite = friend ? politePhrase : casualPhrase;
   var pairText = "敬語「" + politePhrase.ko + "」→ タメ口「" + casualPhrase.ko + "」";
+  // 相手が最初に言うセリフ: その回の話題に合わせ、友達ならタメ口・まだなら敬語
+  var openingLine = {
+    ko: target.ko + (/[?？]$/.test(target.ko) ? "" : "!"),
+    jp: friend ? topic.jpCasual : topic.jp,
+    kana: target.kana,
+    audioId: "phrase-" + target.id
+  };
 
   startChallenge({
     phraseId: target.id,
@@ -2473,6 +2606,10 @@ function talkToPerson(personId){
           audioId: "npc-still-polite"
         },
     pairHint: { politeKo: politePhrase.ko, casualKo: casualPhrase.ko, current: register },
+    openingLine: openingLine,
+    openingNameJp: person.nameJp,
+    openingNameKo: person.nameKo,
+    openingLook: person.look,
     hintNote: friend
       ? "友達とはタメ口（반말）で話そう。敬語で言うと「敬語じゃなくていいよ」と言われるよ。"
       : "まだ友達じゃないから敬語で話そう。タメ口で言うと驚かれるよ。",
@@ -2500,12 +2637,16 @@ function talkToPerson(personId){
         };
         return advanceIn(Object.assign({}, s, {townsfolk: townsfolk}), 10, -2, -3);
       });
+      var replyPanel = personReply;
       if(becameFriend){
         sfxFriend();
-        playAudio("npc-become-friends");
+        var friendLine = lineById("npc-become-friends");
+        scheduleLineAudio(
+          {ko:friendLine.ko, jp:friendLine.jp, kana:friendLine.kana, audioId:friendLine.id},
+          800, function(){ return personReply === replyPanel; });
       }else{
         var reply = topic.reply(person, register);
-        if(reply.audioId) playAudio(reply.audioId);
+        scheduleLineAudio(reply, 450, function(){ return personReply === replyPanel; });
         showToast(friend
           ? person.nameJp + "とタメ口で話せた！"
           : "仲良し度 " + "♥".repeat(hearts) + "♡".repeat(FRIEND_TALKS - hearts)
@@ -2514,13 +2655,21 @@ function talkToPerson(personId){
       render();
     }
   });
+  if(challenge && challenge.spec.openingLine === openingLine){
+    scheduleLineAudio(openingLine, 450, function(){
+      return !!challenge && challenge.spec.openingLine === openingLine
+        && !challenge.done && !challenge.listening;
+    });
+  }
 }
 function talkMorePerson(personId){
+  stopNpcVoice();
   personReply = null;
   talkToPerson(personId);
   render();
 }
 function closePersonReply(){
+  stopNpcVoice();
   sfxClose();
   personReply = null;
   render();
@@ -2601,6 +2750,7 @@ function arriveBus(){
       dialogue = greetingDialogue(dest, state.minutes);
       showToast(dest.jp+"前で降りられた！");
       render();
+      scheduleGreetingVoice(dest);
     },
     onTimeout:function(){
       sfxBusDepart();
@@ -2708,6 +2858,7 @@ function resetCancel(){ confirmReset = false; render(); }
 function resetYes(){
   if(busTimer) clearTimeout(busTimer);
   if(challenge && challenge.timer) clearInterval(challenge.timer);
+  stopNpcVoice();
   challenge = null; busRide = null; moveTarget = null;
   state = defaultState();
   dialogue = null; showBook = false; confirmReset = false; wakeDismissed = false;
@@ -2804,6 +2955,7 @@ function render(){
     + '声に出して言えたら（書くモードではハングルで書けたら）生活が進む。言えないと移動も食事もできない！'
     + 'バスは降りるときに言えないと次の町へ行ってしまうので注意。ヒントは段階的に開けるよ。'
     + '入力パネルの「閉じる」を押すと、行動を実行せずに戻って別のことを選べる（バス降車の制限時間だけは閉じても進むよ）。'
+    + 'お店や公園に着いたときと、町の人をタップしたときは、相手が最初に韓国語で話しかけてくれるよ。返事も自動で流れる。'
     + 'BGMと効果音の大きさは上のスライダーで1〜10段階に変えられる。'
     + '町マップには町の人がランダムに出ていて、タップすると会話できるよ。まだ友達じゃない人とは敬語で話そう。'
     + '同じ人と3回話すと友達になって、それからはタメ口（반말）で話すのが正解になる。'
@@ -2837,8 +2989,10 @@ function render(){
       + '<div class="bubble"><p class="ko-line" lang="ko">'+esc(currentDialogue.ko)+'</p>'
       + (currentDialogue.kana ? '<p class="kana-line">'+esc(currentDialogue.kana)+'</p>' : '')
       + '<p class="jp-line">'+esc(currentDialogue.jp)+'</p>'
-      + (currentDialogue.audioId
-          ? '<div class="listenrow">'+listenBtnHTML(currentDialogue.audioId, "相手の韓国語を聞く")+'</div>' : '')
+      + (currentDialogue.ko
+          ? '<div class="listenrow">'
+            + listenLineBtnHTML(currentDialogue, loc.npc.nameJp+"の韓国語をもう一度聞く", "もう一度聞く")
+            + '</div>' : '')
       + '</div></div></div>';
   }else{
     s += '<div class="plainbubble"><p class="ko-line" lang="ko">'+esc(currentDialogue.ko)+'</p>'
@@ -3098,9 +3252,9 @@ function renderOverlays(learnedCount, friendCount){
         + '<div class="bubble"><p class="ko-line" lang="ko">'+esc(rReply.ko)+'</p>'
         + '<p class="kana-line">'+esc(rReply.kana)+'</p>'
         + '<p class="jp-line">'+esc(rReply.jp)+'</p>'
-        + (rReply.audioId
-            ? '<div class="listenrow">'+listenBtnHTML(rReply.audioId, rPerson.nameJp+"の韓国語を聞く")+'</div>'
-            : '')
+        + '<div class="listenrow">'
+        + listenLineBtnHTML(rReply, rPerson.nameJp+"の韓国語をもう一度聞く", "もう一度聞く")
+        + "</div>"
         + '</div></div></div>';
       if(personReply.becameFriend){
         s += '<div class="friendbox">'
@@ -3111,7 +3265,9 @@ function renderOverlays(learnedCount, friendCount){
           + '<span class="casual" lang="ko">안녕</span>／ <span lang="ko">뭐 해요?</span> → '
           + '<span class="casual" lang="ko">뭐 해?</span></p>'
           + '<p class="note">友達に敬語で話すと「あれ？友達だから敬語じゃなくていいよ」と言われるよ。</p>'
-          + '<div class="listenrow">'+listenBtnHTML("npc-become-friends", "友達になったときの韓国語を聞く")+'</div>'
+          + '<div class="listenrow">'
+          + listenBtnHTML("npc-become-friends", "友達になったときの韓国語をもう一度聞く", "もう一度聞く")
+          + "</div>"
           + '</div>';
       }
       s += '<div class="replygrid">'
