@@ -288,7 +288,7 @@ details.howto p{margin:4px 0 8px;line-height:1.65;color:var(--dim)}
 .feedback{margin:12px 0 0;border-radius:12px;padding:8px 12px;text-align:center;font-weight:700;white-space:pre-line;line-height:1.65}
 .feedback.ok{background:#d8f3dc;color:#1b6b4a}
 .feedback.ng{background:#fde8e9;color:#a41623}
-.challenge .closenote{margin:6px 0 0;text-align:center;font-size:12px;font-weight:700;color:var(--dim)}
+.challenge .closenote{margin:12px 0 0;text-align:center;font-size:12px;font-weight:700;color:var(--dim)}
 .challenge .closenote.red{color:#a41623}
 .minimized{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0 auto;width:100%;max-width:448px;
   padding:0 12px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
@@ -2255,7 +2255,6 @@ function renderChallenge(){
     s += '<p class="feedback '+(challenge.feedback.ok?"ok":"ng")+'" role="status">'
       + esc(challenge.feedback.msg) + '</p>';
   }
-  s += '<button type="button" class="closewide" onclick="closeChallenge()">閉じて、別のことをする</button>';
   if(spec.timeLimitSec){
     s += '<p class="closenote red">閉じてもバスのタイマーは止まらないよ。時間切れになると次の町へ行ってしまう！</p>';
   }else{
@@ -2872,7 +2871,7 @@ function renderOverlays(learnedCount, friendCount){
     if(state.hunger <= 5 || state.thirst <= 5){
       s += '<p class="warnline">お腹か、のどが限界で走れない…先に食べる・飲もう。</p>';
     }
-    s += '<button type="button" class="closewide" onclick="closeMove()">閉じて、別のことをする</button>'
+    s += '<button type="button" class="closewide" aria-label="移動方法の選択を閉じる" onclick="closeMove()">✕ 閉じる</button>'
       + '</div></div>';
   }
   if(busRide){
