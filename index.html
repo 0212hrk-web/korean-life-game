@@ -38,7 +38,21 @@ main{max-width:448px;margin:0 auto;padding:8px 12px 40px}
 .pill.off{background:var(--surface-alt);color:var(--dim)}
 .pill:disabled{opacity:.4}
 .hud .soundrow{display:flex;width:100%;align-items:center;gap:6px;flex-wrap:wrap}
-.hud .soundnote{font-size:12px;font-weight:700;color:var(--dim)}
+.hud .volctl{display:flex;flex:1 1 240px;align-items:center;gap:8px;min-width:0;
+  background:var(--sun);border-radius:999px;padding:3px 14px}
+.hud .volctl label{font-size:14px;font-weight:900;white-space:nowrap}
+.hud .volnum{font-size:15px;font-weight:900;min-width:1.1em;text-align:center;font-variant-numeric:tabular-nums}
+.hud .volctl input[type=range]{flex:1;min-width:0;height:36px;margin:0;padding:0;background:transparent;
+  -webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.hud .volctl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;
+  background:linear-gradient(to right,#2b2d42 var(--fill,44%),rgba(43,45,66,.22) var(--fill,44%))}
+.hud .volctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;
+  border-radius:50%;background:#fffdf7;border:3px solid #2b2d42;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.hud .volctl input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:rgba(43,45,66,.22)}
+.hud .volctl input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:#2b2d42}
+.hud .volctl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;
+  background:#fffdf7;border:3px solid #2b2d42;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.hud .soundnote{width:100%;padding-left:6px;font-size:12px;font-weight:700;color:var(--dim)}
 .hud .meters{display:flex;width:100%;align-items:center;gap:12px;font-size:12px;font-weight:700}
 .meter{display:flex;flex:1;align-items:center;gap:6px;min-width:0}
 .meter .track{height:10px;flex:1;overflow:hidden;border-radius:999px;background:var(--surface-alt)}
@@ -1069,9 +1083,24 @@ var schedulerTimer = null;
 var nextStepTime = 0;
 var step = 0;
 
-var BGM_LEVEL = 0.13;
-var BGM_DUCKED = 0.025;
-var SFX_LEVEL = 0.5;
+// 音量は1〜10段階。5が今までの大きさ（BGM 0.13 / 効果音 0.5）になる。
+var bgmVolume = 5;
+var sfxVolume = 5;
+var BGM_DUCK_RATIO = 0.025 / 0.13; // 読み上げ・音声認識中はこの割合まで下げる
+function clampVolume(v) {
+  v = Math.round(Number(v));
+  if (!isFinite(v)) return 5;
+  return Math.max(1, Math.min(10, v));
+}
+function bgmLevel() { return 0.026 * bgmVolume; }
+function sfxLevel() { return 0.1 * sfxVolume; }
+function setBgmVolume(v) { bgmVolume = clampVolume(v); applyBgmGain(0.03); }
+function setSfxVolume(v) {
+  sfxVolume = clampVolume(v);
+  if (ctx && sfxGain) {
+    sfxGain.gain.setTargetAtTime(sfxOn ? sfxLevel() : 0, ctx.currentTime, 0.03);
+  }
+}
 
 function ensureCtx() {
   if (typeof window === "undefined") return null;
@@ -1086,7 +1115,7 @@ function ensureCtx() {
     bgmGain.gain.value = 0;
     bgmFilter.connect(bgmGain).connect(ctx.destination);
     sfxGain = ctx.createGain();
-    sfxGain.gain.value = sfxOn ? SFX_LEVEL : 0;
+    sfxGain.gain.value = sfxOn ? sfxLevel() : 0;
     sfxGain.connect(ctx.destination);
     // ノイズ用バッファ（ハット・食べる音など）
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -1180,11 +1209,11 @@ function schedulerTick() {
   }
 }
 
-function applyBgmGain() {
+function applyBgmGain(timeConstant) {
   if (!ctx || !bgmGain) return;
-  var target = bgmOn ? (ducked ? BGM_DUCKED : BGM_LEVEL) : 0;
+  var target = bgmOn ? bgmLevel() * (ducked ? BGM_DUCK_RATIO : 1) : 0;
   bgmGain.gain.cancelScheduledValues(ctx.currentTime);
-  bgmGain.gain.setTargetAtTime(target, ctx.currentTime, 0.12);
+  bgmGain.gain.setTargetAtTime(target, ctx.currentTime, timeConstant || 0.12);
 }
 
 function startBgm() {
@@ -1230,7 +1259,7 @@ function setBgmEnabled(on) {
 function setSfxEnabled(on) {
   sfxOn = on;
   if (ctx && sfxGain) {
-    sfxGain.gain.setTargetAtTime(on ? SFX_LEVEL : 0, ctx.currentTime, 0.03);
+    sfxGain.gain.setTargetAtTime(on ? sfxLevel() : 0, ctx.currentTime, 0.03);
   }
 }
 
@@ -1796,7 +1825,7 @@ function defaultState(){
   return {
     day:1, minutes:7*60, phase:"sleeping", location:"home", money:50000,
     hunger:55, thirst:55, inventory:{bread:1, water:1}, learned:{}, learnedWords:[],
-    goalsDone:[], buysToday:0, wentOut:false, mode:"voice", bgmOn:true, sfxOn:true,
+    goalsDone:[], buysToday:0, wentOut:false, mode:"voice", bgmOn:true, sfxOn:true, bgmVolume:5, sfxVolume:5,
     townsfolk:{}, townsfolkPlacement:null,
     stats:{spoken:0, bought:0, busRides:0, overshoots:0}
   };
@@ -1813,6 +1842,13 @@ try{
     if(!(base.townsfolkPlacement && Array.isArray(base.townsfolkPlacement.people)))
       base.townsfolkPlacement = null;
     base.stats = Object.assign(defaultState().stats, parsed.stats || {});
+    // 旧セーブでオフだったものは、スライダーの最小（1）から始める
+    if(parsed.bgmVolume === undefined && parsed.bgmOn === false) base.bgmVolume = 1;
+    if(parsed.sfxVolume === undefined && parsed.sfxOn === false) base.sfxVolume = 1;
+    base.bgmVolume = clampVolume(base.bgmVolume);
+    base.sfxVolume = clampVolume(base.sfxVolume);
+    base.bgmOn = true;
+    base.sfxOn = true;
     state = base;
   }
 }catch(e){}
@@ -2635,8 +2671,36 @@ function maybeOpenWake(){
 
 /* HUD・一覧のボタン */
 function modeBtn(m){ sfxTap(); patch({mode:m}); if(challenge) renderChallenge(); }
-function toggleBgm(){ patch({bgmOn:!state.bgmOn}); }
-function toggleSfx(){ patch({sfxOn:!state.sfxOn}); }
+var lastSfxPreviewAt = 0;
+function previewSfxVolume(){
+  lastSfxPreviewAt = Date.now();
+  sfxTap();
+}
+function volumeInput(kind, el){
+  var v = clampVolume(el.value);
+  el.value = v;
+  el.style.setProperty("--fill", ((v - 1) / 9 * 100) + "%");
+  el.setAttribute("aria-valuetext", v + " / 10");
+  var num = document.getElementById(kind + "VolumeNum");
+  if(num) num.textContent = v;
+  unlockAudio();
+  if(kind === "bgm"){
+    state = Object.assign({}, state, {bgmVolume:v, bgmOn:true});
+    setBgmEnabled(true);
+    setBgmVolume(v);
+  }else{
+    state = Object.assign({}, state, {sfxVolume:v, sfxOn:true});
+    setSfxVolume(v);
+    setSfxEnabled(true);
+    if(Date.now() - lastSfxPreviewAt > 90) previewSfxVolume();
+  }
+  save();
+}
+function volumeChange(kind, el){
+  volumeInput(kind, el);
+  // 指を離したとき、最後の大きさでもう一度確認できるようにする
+  if(kind === "sfx" && Date.now() - lastSfxPreviewAt > 150) previewSfxVolume();
+}
 function openBook(){ sfxPop(); showBook = true; render(); }
 function closeBook(){ sfxClose(); showBook = false; confirmReset = false; render(); }
 function resetAsk(){ confirmReset = true; render(); }
@@ -2661,9 +2725,20 @@ function meterHTML(label, value, color){
     + '<span class="fill" style="width:'+value+'%;background:'+color+'"></span></span>'
     + '<span class="val">'+value+'</span></span>';
 }
+function volumeHTML(kind, label, value){
+  var v = clampVolume(value);
+  return '<span class="volctl"><label for="'+kind+'Volume">'+label+'</label>'
+    + '<input id="'+kind+'Volume" type="range" min="1" max="10" step="1" value="'+v+'"'
+    + ' style="--fill:'+((v - 1) / 9 * 100)+'%"'
+    + ' aria-label="'+label.replace("♪ ","")+'の音量（1から10）" aria-valuetext="'+v+' / 10"'
+    + ' oninput="volumeInput(\''+kind+'\',this)" onchange="volumeChange(\''+kind+'\',this)">'
+    + '<span class="volnum" id="'+kind+'VolumeNum" aria-hidden="true">'+v+'</span></span>';
+}
 function render(){
   ensurePlacement();
-  /* BGMの場面・オンオフを反映 */
+  /* BGM・効果音の音量と場面を反映 */
+  setBgmVolume(state.bgmVolume);
+  setSfxVolume(state.sfxVolume);
   setSfxEnabled(state.sfxOn);
   setBgmEnabled(state.bgmOn);
   var nightBgm = state.minutes >= 20*60 || state.phase === "dayEnd";
@@ -2709,10 +2784,8 @@ function render(){
     + '<button type="button" class="pill teal" onclick="openBook()">表現一覧</button>'
     + '</span>'
     + '<span class="soundrow">'
-    + '<button type="button" class="pill'+(state.bgmOn?" yellow":" off")+'" aria-pressed="'+state.bgmOn+'"'
-    + ' aria-label="'+(state.bgmOn?"BGMをオフにする":"BGMをオンにする")+'" onclick="toggleBgm()">♪ BGM '+(state.bgmOn?"オン":"オフ")+'</button>'
-    + '<button type="button" class="pill'+(state.sfxOn?" yellow":" off")+'" aria-pressed="'+state.sfxOn+'"'
-    + ' aria-label="'+(state.sfxOn?"効果音をオフにする":"効果音をオンにする")+'" onclick="toggleSfx()">効果音 '+(state.sfxOn?"オン":"オフ")+'</button>'
+    + volumeHTML("bgm", "♪ BGM", state.bgmVolume)
+    + volumeHTML("sfx", "効果音", state.sfxVolume)
     + '<span class="soundnote">音は最初のタップから流れるよ</span></span>'
     + '<div class="meters">'
     + meterHTML("お腹", state.hunger, "#f08c2e")
@@ -2731,7 +2804,7 @@ function render(){
     + '声に出して言えたら（書くモードではハングルで書けたら）生活が進む。言えないと移動も食事もできない！'
     + 'バスは降りるときに言えないと次の町へ行ってしまうので注意。ヒントは段階的に開けるよ。'
     + '入力パネルの「閉じる」を押すと、行動を実行せずに戻って別のことを選べる（バス降車の制限時間だけは閉じても進むよ）。'
-    + 'BGMと効果音は上のボタンでオン・オフできる。'
+    + 'BGMと効果音の大きさは上のスライダーで1〜10段階に変えられる。'
     + '町マップには町の人がランダムに出ていて、タップすると会話できるよ。まだ友達じゃない人とは敬語で話そう。'
     + '同じ人と3回話すと友達になって、それからはタメ口（반말）で話すのが正解になる。'
     + '友達に敬語で話すと「あれ？友達だから敬語じゃなくていいよ」と言われるので、タメ口で言い直そう。</p></details>';
