@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>韓国語を学ぶゲーム — 町でくらす1日</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#263238;--sub:#5d6d75;--paper:#fffdf7;--card:#ffffff;--line:#e7dfd2;
+  --accent:#e4572e;--accent2:#1b8a7a;--blue:#2e6fdb;--sun:#f6b73c;--pink:#ef7fa8;
+  --ok:#1b8a7a;--ng:#d64545;--radius:18px;
+  --shadow:0 6px 20px rgba(60,45,20,.12);
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f3ecdd;color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic UI","Malgun Gothic",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button{min-height:44px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:10px 12px 40px}
+
+/* status bar */
+.status{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:14px;font-weight:700;box-shadow:0 2px 6px rgba(60,45,20,.06)}
+.chip small{font-weight:600;color:var(--sub);margin-right:4px}
+.chip.money{color:#9a6a00}
+.spacer{flex:1}
+.iconbtn{background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:13px;font-weight:700;min-height:40px}
+.iconbtn[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
+
+/* needs */
+.needs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.need{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:7px 12px 9px}
+.need .lab{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between}
+.need .lab span:last-child{color:var(--sub);font-weight:600}
+.bar{height:10px;background:#efe7d8;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.bar .hunger{background:linear-gradient(90deg,#f6b73c,#e4572e)}
+.bar .thirst{background:linear-gradient(90deg,#5db9e8,#2e6fdb)}
+
+/* scene */
+.scene{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);
+  border:2px solid rgba(255,255,255,.7);aspect-ratio:4/3;background:#bfe3f2}
+.scene svg{display:block;width:100%;height:100%}
+.scene .locname{position:absolute;left:12px;top:12px;background:rgba(255,253,247,.94);
+  border-radius:14px;padding:7px 14px;font-weight:800;font-size:17px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.scene .locname small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+.bubble{position:absolute;right:12px;top:12px;max-width:52%;background:#fff;border-radius:16px;
+  padding:9px 13px;font-size:14px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.bubble::after{content:"";position:absolute;right:34px;bottom:-8px;border:9px solid transparent;
+  border-top-color:#fff;border-bottom:0}
+.bubble b{color:var(--accent2)}
+.bubble .ko{font-size:17px;font-weight:800}
+@media(max-width:480px){.bubble{max-width:56%;font-size:12.5px;padding:8px 11px}
+  .bubble .ko{font-size:14.5px}
+  .scene .locname{font-size:15px;padding:6px 11px}}
+
+/* message */
+.msg{margin:12px 2px 0;font-size:16px;line-height:1.65;min-height:26px}
+.msg b{color:var(--accent)}
+
+/* actions */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.act{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;text-align:left;font-size:15.5px;font-weight:800;line-height:1.35;
+  box-shadow:0 3px 8px rgba(60,45,20,.06);transition:transform .08s,border-color .15s}
+.act:active{transform:scale(.97)}
+.act small{display:block;font-size:12.5px;color:var(--sub);font-weight:600;margin-top:2px}
+.act.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.act.primary small{color:#ffe3d6}
+.act.teal{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.act.teal small{color:#cdeee8}
+.act:disabled{opacity:.45;cursor:default}
+.act.wide{grid-column:1/-1}
+
+/* bus alert */
+.busalert{display:none;margin-top:12px;background:#fff3e0;border:2.5px solid var(--sun);
+  border-radius:var(--radius);padding:14px;text-align:center}
+.busalert.show{display:block;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 0 0 rgba(246,183,60,.0)}to{box-shadow:0 0 0 7px rgba(246,183,60,.35)}}
+.busalert .big{font-size:19px;font-weight:900}
+.busalert .count{font-size:34px;font-weight:900;color:var(--accent);line-height:1.15}
+.busalert button{background:var(--accent);color:#fff;font-weight:900;font-size:17px;
+  border-radius:999px;padding:12px 30px;margin-top:6px}
+.tbar{height:12px;background:#f3e2bd;border-radius:99px;overflow:hidden;margin:8px 0 2px}
+.tbar i{display:block;height:100%;background:var(--accent);transition:width .2s linear}
+
+/* map */
+section.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+  padding:16px;margin-top:16px;box-shadow:0 3px 10px rgba(60,45,20,.05)}
+section.card h2{margin:0 0 4px;font-size:18px}
+section.card .hint{margin:0 0 12px;color:var(--sub);font-size:13.5px;line-height:1.55}
+.map{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3.1;
+  background:linear-gradient(180deg,#a8d8a8 0%,#bfe3b0 55%,#a3d69b 100%);border:2px solid #8fc487}
+.map .road{position:absolute;background:#e8ddc4}
+.map .road.h{left:0;right:0;top:47%;height:13%}
+.map .road.v{top:0;bottom:0;left:44%;width:12%}
+.map .road::after{content:"";position:absolute;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 28px)}
+.map .road.h::after{left:0;right:0;top:calc(50% - 2px);height:4px}
+.map .road.v::after{top:0;bottom:0;left:calc(50% - 2px);width:4px;
+  background:repeating-linear-gradient(180deg,#fff 0 14px,transparent 14px 28px)}
+.map .river{position:absolute;left:0;right:0;bottom:0;height:9%;
+  background:linear-gradient(180deg,#7ec8e8,#4aa8d8)}
+.spot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;
+  align-items:center;gap:1px;padding:4px 2px;min-width:64px}
+.spot .pin{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.22);border:2.5px solid #fff;transition:transform .12s}
+.spot:active .pin{transform:scale(.92)}
+.spot .nm{background:rgba(255,253,247,.95);border-radius:8px;padding:1px 8px;
+  font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.spot.here .pin{outline:3.5px solid var(--accent);outline-offset:2px}
+.spot.here .nm{background:var(--accent);color:#fff}
+.spot:disabled{opacity:.55}
+.spot svg{width:28px;height:28px}
+
+/* goals / inventory / learned */
+.goals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.goals li{background:#faf5ea;border:1.5px solid var(--line);border-radius:12px;
+  padding:9px 12px;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center}
+.goals li .box{width:20px;height:20px;border-radius:6px;border:2px solid #cbbfa5;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.goals li.done{color:var(--sub)}
+.goals li.done .box{background:var(--ok);border-color:var(--ok)}
+@media(max-width:480px){.goals{grid-template-columns:1fr}}
+.inv{display:flex;flex-wrap:wrap;gap:8px}
+.inv button{background:#faf5ea;border:2px solid var(--line);border-radius:14px;
+  padding:9px 14px;font-weight:800;font-size:15px;text-align:left}
+.inv button small{display:block;color:var(--sub);font-weight:600;font-size:12px}
+.empty{color:var(--sub);font-size:14px}
+.learned{list-style:none;margin:0;padding:0}
+.learned li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.learned .ko{font-size:18px;font-weight:900;min-width:0}
+.learned .meta{flex:1;font-size:13px;color:var(--sub);line-height:1.45}
+.learned .cnt{background:#eef6f4;color:var(--accent2);font-weight:800;border-radius:99px;
+  padding:2px 10px;font-size:12.5px;white-space:nowrap}
+.saybtn{background:#eef3fd;color:var(--blue);font-weight:800;border-radius:99px;
+  padding:8px 14px;font-size:13.5px;min-height:40px}
+details.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+  padding:6px 16px 14px;margin-top:16px;box-shadow:0 3px 10px rgba(60,45,20,.05)}
+details.card summary{font-size:17px;font-weight:800;padding:12px 0 6px;cursor:pointer;min-height:44px}
+.resetrow{text-align:center;margin-top:22px}
+.resetrow button{color:var(--sub);font-size:13px;text-decoration:underline;padding:10px 16px}
+
+/* input panel */
+.overlay{position:fixed;inset:0;background:rgba(38,32,20,.48);display:none;z-index:50;
+  align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.panel{background:var(--paper);width:100%;max-width:640px;border-radius:26px 26px 0 0;
+  padding:18px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-height:92dvh;overflow-y:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:700px){.overlay{align-items:center}.panel{border-radius:26px}}
+.panel .top{display:flex;align-items:flex-start;gap:10px}
+.panel .prompt{flex:1}
+.panel .prompt .situation{font-size:14px;color:var(--sub);line-height:1.55}
+.panel .prompt .say{font-size:21px;font-weight:900;line-height:1.4;margin-top:3px}
+.panel .prompt .say b{color:var(--accent)}
+.closebtn{flex:none;background:#f1e7d5;border:2px solid #ddcfae;color:#7a5c1e;font-weight:900;
+  font-size:15px;border-radius:999px;padding:11px 18px;min-height:48px}
+.closebtn:active{transform:scale(.96)}
+.timerline{display:none;margin-top:12px;background:#fff3e0;border:2px solid var(--sun);
+  border-radius:14px;padding:10px 14px;font-weight:800;text-align:center}
+.timerline.show{display:block}
+.timerline .count{color:var(--accent);font-size:22px}
+.hintbox{margin-top:14px;background:#faf5ea;border:1.5px dashed #d9c9a3;border-radius:16px;
+  padding:12px 16px;font-size:15px;line-height:1.7;min-height:52px}
+.hintbox .ko{font-size:24px;font-weight:900;letter-spacing:.02em}
+.hintbox .kana{color:var(--sub);font-weight:700}
+.hintrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hintrow button{background:#fff;border:2px solid var(--line);border-radius:999px;
+  padding:10px 18px;font-weight:800;font-size:14.5px}
+.hintrow button:disabled{opacity:.45}
+.modeTabs{display:flex;background:#efe7d8;border-radius:999px;padding:4px;margin-top:16px}
+.modeTabs button{flex:1;border-radius:999px;font-weight:900;font-size:15.5px;padding:11px 6px;color:var(--sub)}
+.modeTabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.micwrap{text-align:center;padding:20px 0 6px}
+.micbtn{width:104px;height:104px;border-radius:50%;background:var(--accent);color:#fff;
+  box-shadow:0 8px 24px rgba(228,87,46,.4);display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .1s}
+.micbtn:active{transform:scale(.95)}
+.micbtn svg{width:46px;height:46px}
+.micbtn.listening{animation:ring 1.1s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(228,87,46,.45)}100%{box-shadow:0 0 0 26px rgba(228,87,46,0)}}
+.miclab{font-weight:800;margin-top:10px;font-size:15px}
+.transcript{margin-top:12px;background:#fff;border:1.5px solid var(--line);border-radius:14px;
+  padding:12px 16px;font-size:18px;font-weight:800;min-height:52px;text-align:center;line-height:1.5}
+.transcript small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+.writewrap{padding:18px 0 4px}
+.writewrap input{width:100%;font-size:22px;font-weight:800;padding:15px 18px;border-radius:16px;
+  border:2.5px solid var(--line);background:#fff;font-family:inherit;min-height:60px}
+.writewrap input:focus{border-color:var(--blue);outline:none}
+.writewrap .go{width:100%;margin-top:10px;background:var(--accent2);color:#fff;font-weight:900;
+  font-size:17px;border-radius:16px;padding:15px}
+.feedback{margin-top:14px;border-radius:14px;padding:12px 16px;font-size:15.5px;font-weight:700;
+  line-height:1.6;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:#e6f4f1;color:#0d5c4f;border:1.5px solid #a8dccf}
+.feedback.ng{background:#fdecec;color:#8c2b2b;border:1.5px solid #f3bcbc}
+.feedback.info{background:#eef3fd;color:#274b8f;border:1.5px solid #bcd2f5}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="status">
+    <span class="chip"><small id="dayLab">1日目</small><span id="clock">7:00</span></span>
+    <span class="chip money"><small>所持金</small><span id="money">30,000</span>ウォン</span>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="bgmBtn" aria-pressed="true">♪ BGM</button>
+    <button class="iconbtn" id="sfxBtn" aria-pressed="true">効果音</button>
+  </div>
+
+  <div class="needs">
+    <div class="need"><div class="lab"><span>おなか</span><span id="hungerLab"></span></div>
+      <div class="bar"><i class="hunger" id="hungerBar"></i></div></div>
+    <div class="need"><div class="lab"><span>のど</span><span id="thirstLab"></span></div>
+      <div class="bar"><i class="thirst" id="thirstBar"></i></div></div>
+  </div>
+
+  <div class="scene" id="scene"></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+  <div class="busalert" id="busAlert">
+    <div class="big">目的地に着いた！ 「降ります」と言わないと次の町へ行っちゃう！</div>
+    <div class="count" id="busCount">25</div>
+    <div class="tbar"><i id="busTbar" style="width:100%"></i></div>
+    <button id="busReopen">降りる！（言う）</button>
+  </div>
+
+  <div class="actions" id="actions"></div>
+
+  <section class="card" id="mapCard">
+    <h2>町の地図</h2>
+    <p class="hint">行きたい場所をタップ。ただし韓国語で「行きます／歩きます／走ります」と言わないと移動できないよ。家に帰るときは「帰ります」。</p>
+    <div class="map" id="map">
+      <div class="road h"></div><div class="road v"></div><div class="river"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>今日の目標</h2>
+    <p class="hint">全部できたら家に帰って寝よう。</p>
+    <ul class="goals" id="goals"></ul>
+  </section>
+
+  <section class="card">
+    <h2>持ち物</h2>
+    <p class="hint">タップして、「食べます／飲みます」と韓国語で言うと食べられる。</p>
+    <div class="inv" id="inv"></div>
+  </section>
+
+  <details class="card" id="learnedCard">
+    <summary>覚えた韓国語（<span id="learnedCount">0</span>）</summary>
+    <ul class="learned" id="learned"></ul>
+  </details>
+
+  <div class="resetrow"><button id="resetBtn">最初からやり直す</button></div>
+</div>
+
+<!-- 入力パネル -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="panelSay">
+  <div class="panel">
+    <div class="top">
+      <div class="prompt">
+        <div class="situation" id="panelSituation"></div>
+        <div class="say" id="panelSay"></div>
+      </div>
+      <button class="closebtn" id="closePanel">✕ 閉じる</button>
+    </div>
+
+    <div class="timerline" id="timerLine">あと <span class="count" id="timerCount">25</span> 秒で次の町へ！
+      <div class="tbar"><i id="timerBar" style="width:100%"></i></div>
+    </div>
+
+    <div class="hintbox" id="hintBox">分からなかったら下のヒントを少しずつ開けてね。</div>
+    <div class="hintrow">
+      <button id="hintBtn">ヒントを見る</button>
+      <button id="listenBtn" disabled>🔊 お手本を聞く</button>
+    </div>
+
+    <div class="modeTabs" role="tablist">
+      <button id="tabVoice" role="tab" aria-selected="true">🎤 音声モード</button>
+      <button id="tabWrite" role="tab" aria-selected="false">✏️ 書くモード</button>
+    </div>
+
+    <div id="voicePane">
+      <div class="micwrap">
+        <button class="micbtn" id="micBtn" aria-label="マイクで話す">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+            <rect x="9" y="2.5" width="6" height="11" rx="3" fill="#fff" stroke="none"/>
+            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>
+          </svg>
+        </button>
+        <div class="miclab" id="micLab">タップして韓国語で話してね</div>
+      </div>
+      <div class="transcript" id="transcript"><small>聞き取った言葉がここに出るよ</small>—</div>
+    </div>
+
+    <div id="writePane" class="writewrap" hidden>
+      <input id="writeInput" type="text" lang="ko" autocomplete="off" autocapitalize="off"
+             placeholder="ハングルで入力（예: 가요）" aria-label="韓国語を入力">
+      <button class="go" id="writeGo">これで言う</button>
+    </div>
+
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= データ ================= */
+var PHRASES = {
+  wake:   {jp:"起きます", ko:"일어나요", kana:"イロナヨ",
+           accept:["일어나요","일어납니다","일어나고싶어요","일어날게요","일어나"]},
+  move:   {jp:"行きます／歩きます／走ります", ko:"가요 ・ 걸어가요 ・ 뛰어가요",
+           kana:"カヨ／コロガヨ／トゥイオガヨ",
+           accept:["뛰어가요","뛰어갑니다","달려가요","달려갑니다","뛰고싶어요",
+                   "걸어가요","걸어갑니다","걸어가고싶어요",
+                   "가요","갑니다","가고싶어요","갈게요"]},
+  home:   {jp:"帰ります（家に帰ります）", ko:"집에 가요 ・ 돌아가요",
+           kana:"チベ カヨ／トラガヨ",
+           accept:["집에돌아가요","돌아가요","돌아갑니다","돌아가고싶어요",
+                   "집에가요","집에갑니다","집에가고싶어요","집에갈게요"]},
+  greet:  {jp:"こんにちは", ko:"안녕하세요", kana:"アンニョンハセヨ",
+           accept:["안녕하세요","안녕하십니까","안녕"]},
+  price:  {jp:"いくらですか？", ko:"얼마예요?", kana:"オルマエヨ？",
+           accept:["얼마예요","얼마입니까","가격이얼마예요","얼마에요"]},
+  buy:    {jp:"買います／ください", ko:"사요 ・ 주세요", kana:"サヨ／チュセヨ",
+           accept:["사고싶어요","살게요","사요","삽니다","주세요","주십시오"]},
+  thanks: {jp:"ありがとうございます", ko:"감사합니다", kana:"カムサハムニダ",
+           accept:["감사합니다","감사해요","고마워요","고맙습니다"]},
+  eat:    {jp:"食べます", ko:"먹어요", kana:"モゴヨ",
+           accept:["먹고싶어요","먹을게요","먹어요","먹습니다"]},
+  drink:  {jp:"飲みます", ko:"마셔요", kana:"マショヨ",
+           accept:["마시고싶어요","마실게요","마셔요","마십니다"]},
+  ride:   {jp:"乗ります（バスに乗ります）", ko:"타요 ・ 버스에 타요", kana:"タヨ／ボスエ タヨ",
+           accept:["버스에타요","버스에탑니다","타고싶어요","탈게요","타요","탑니다"]},
+  getoff: {jp:"降ります", ko:"내려요", kana:"ネリョヨ",
+           accept:["내리고싶어요","내릴게요","내려요","내립니다"]},
+  sleep:  {jp:"寝ます", ko:"자요", kana:"チャヨ",
+           accept:["자고싶어요","잘게요","자요","잡니다","졸려요"]},
+  weather:{jp:"天気がいいですね", ko:"날씨가 좋아요", kana:"ナルシガ チョアヨ",
+           accept:["날씨가좋아요","날씨가좋네요","날씨좋아요"]},
+  walkPark:{jp:"散歩します", ko:"산책해요", kana:"サンチェケヨ",
+           accept:["산책해요","산책합니다","산책하고싶어요"]}
+};
+
+var ITEMS = {
+  fish1:{name:"焼き魚", ko:"구운 생선", kana:"クウン センソン", price:9000, type:"food"},
+  fish2:{name:"エビ", ko:"새우", kana:"セウ", price:7000, type:"food"},
+  veg1:{name:"りんご", ko:"사과", kana:"サグァ", price:3000, type:"food"},
+  veg2:{name:"トマト", ko:"토마토", kana:"トマト", price:2500, type:"food"},
+  bread1:{name:"パン", ko:"빵", kana:"パン", price:3500, type:"food"},
+  bread2:{name:"ケーキ", ko:"케이크", kana:"ケイク", price:6000, type:"food"},
+  cafe1:{name:"コーヒー", ko:"커피", kana:"コピ", price:4500, type:"drink"},
+  cafe2:{name:"ジュース", ko:"주스", kana:"チュス", price:4000, type:"drink"},
+  conv1:{name:"水", ko:"물", kana:"ムル", price:1000, type:"drink"},
+  conv2:{name:"キンパ", ko:"김밥", kana:"キムパプ", price:3500, type:"food"}
+};
+
+var PLACES = {
+  home:  {name:"家", ko:"집", x:16, y:20, color:"#e4572e", icon:"house"},
+  fish:  {name:"魚屋", ko:"생선 가게", x:38, y:16, color:"#2e6fdb", icon:"fish",
+          npc:"魚屋のおじさん", greet:"어서 오세요! 신선한 생선이 있어요.",
+          greetJp:"いらっしゃい！新鮮な魚があるよ。", items:["fish1","fish2"]},
+  veg:   {name:"八百屋", ko:"채소 가게", x:63, y:15, color:"#3d9b4f", icon:"apple",
+          npc:"八百屋のおばさん", greet:"어서 오세요! 오늘 사과가 맛있어요.",
+          greetJp:"いらっしゃい！今日はりんごがおいしいよ。", items:["veg1","veg2"]},
+  bakery:{name:"パン屋", ko:"빵집", x:86, y:20, color:"#c47b2a", icon:"bread",
+          npc:"パン屋の店員さん", greet:"어서 오세요! 갓 구운 빵이에요.",
+          greetJp:"いらっしゃい！焼きたてのパンだよ。", items:["bread1","bread2"]},
+  cafe:  {name:"カフェ", ko:"카페", x:17, y:72, color:"#8a5a3b", icon:"cup",
+          npc:"カフェの店員さん", greet:"어서 오세요! 커피 드릴까요?",
+          greetJp:"いらっしゃい！コーヒーはいかが？", items:["cafe1","cafe2"]},
+  conv:  {name:"コンビニ", ko:"편의점", x:63, y:74, color:"#1b8a7a", icon:"store",
+          npc:"コンビニの店員さん", greet:"어서 오세요!",
+          greetJp:"いらっしゃいませ！", items:["conv1","conv2"]},
+  park:  {name:"公園", ko:"공원", x:86, y:70, color:"#57a773", icon:"tree",
+          npc:"散歩中の人", greet:"안녕하세요! 날씨가 좋네요.",
+          greetJp:"こんにちは！いい天気ですね。"},
+  busstop:{name:"バス停", ko:"버스 정류장", x:38, y:76, color:"#e0a100", icon:"bus"}
+};
+var MAP_ORDER = ["home","fish","veg","bakery","cafe","busstop","conv","park"];
+
+/* ================= 状態 ================= */
+var SAVE_KEY = "korean-town-game-v1";
+function freshState(){
+  return {day:1, minutes:7*60, money:30000, hunger:35, thirst:30,
+    loc:"home", awake:false, inv:["conv1","conv2"], learned:{},
+    goals:{}, buyCount:0, talkCount:0, mode:"voice",
+    bgm:true, sfx:true, busPhase:null, busDest:null, talkedToday:{}};
+}
+var S = freshState();
+try{
+  var saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+  if(saved && typeof saved === "object"){
+    var base = freshState();
+    for(var k in base){ if(saved[k] !== undefined) base[k] = saved[k]; }
+    S = base;
+  }
+}catch(e){}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ================= 音 ================= */
+var AC = null, bgmGain = null, sfxGain = null, bgmTimer = null, bgmStep = 0, ducked = false;
+function ensureAudio(){
+  if(AC){ if(AC.state === "suspended") AC.resume(); return; }
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  AC = new Ctx();
+  bgmGain = AC.createGain(); bgmGain.gain.value = S.bgm ? 0.16 : 0; bgmGain.connect(AC.destination);
+  sfxGain = AC.createGain(); sfxGain.gain.value = S.sfx ? 0.5 : 0; sfxGain.connect(AC.destination);
+  startBgm();
+}
+function tone(freq, t, dur, type, gainNode, vol, slideTo){
+  if(!AC) return;
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol || 0.5, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(gainNode);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+/* 明るい生活感のあるループ（Cメジャー、コード＋メロディ） */
+var CHORDS = [[261.6,329.6,392.0],[220.0,261.6,329.6],[174.6,220.0,261.6],[196.0,246.9,293.7]];
+var MELODY = [523.3,587.3,659.3,587.3, 523.3,440.0,523.3,0,
+              349.2,440.0,523.3,440.0, 392.0,493.9,587.3,0];
+function startBgm(){
+  if(bgmTimer || !AC) return;
+  var beat = 0.42;
+  function tick(){
+    if(!AC) return;
+    var t = AC.currentTime + 0.06;
+    var bar = Math.floor(bgmStep / 4) % 4;
+    if(bgmStep % 4 === 0){
+      CHORDS[bar].forEach(function(f){ tone(f, t, beat*4.2, "triangle", bgmGain, 0.16); });
+      tone(CHORDS[bar][0]/2, t, beat*4.2, "sine", bgmGain, 0.22);
+    }
+    var m = MELODY[bgmStep % 16];
+    if(m) tone(m, t, beat*0.95, "sine", bgmGain, 0.30);
+    if(bgmStep % 2 === 1) tone(1568, t, 0.05, "sine", bgmGain, 0.05);
+    bgmStep++;
+    bgmTimer = setTimeout(tick, beat*1000);
+  }
+  tick();
+}
+function duckBgm(on){
+  ducked = on;
+  if(bgmGain && AC){
+    var target = !S.bgm ? 0 : (on ? 0.02 : 0.16);
+    bgmGain.gain.linearRampToValueAtTime(target, AC.currentTime + 0.15);
+  }
+}
+function sfx(name){
+  if(!AC || !S.sfx) return;
+  var t = AC.currentTime + 0.01;
+  if(name === "tap") tone(880, t, 0.08, "sine", sfxGain, 0.25);
+  else if(name === "open"){ tone(659,t,0.1,"sine",sfxGain,0.3); tone(880,t+0.08,0.14,"sine",sfxGain,0.3); }
+  else if(name === "close") tone(587, t, 0.12, "sine", sfxGain, 0.25, 440);
+  else if(name === "success"){ [523,659,784,1047].forEach(function(f,i){ tone(f,t+i*0.09,0.22,"triangle",sfxGain,0.4); }); }
+  else if(name === "fail"){ tone(220,t,0.25,"sawtooth",sfxGain,0.12,165); }
+  else if(name === "buy"){ tone(1319,t,0.1,"square",sfxGain,0.12); tone(1760,t+0.09,0.2,"square",sfxGain,0.12); }
+  else if(name === "eat"){ [0,0.16,0.32].forEach(function(d){ tone(180,t+d,0.09,"triangle",sfxGain,0.5,120); }); }
+  else if(name === "drink"){ tone(500,t,0.3,"sine",sfxGain,0.3,900); tone(700,t+0.32,0.25,"sine",sfxGain,0.25,1100); }
+  else if(name === "move"){ [392,440,494,587].forEach(function(f,i){ tone(f,t+i*0.1,0.16,"triangle",sfxGain,0.3); }); }
+  else if(name === "bus"){ tone(392,t,0.35,"square",sfxGain,0.1); tone(330,t+0.3,0.45,"square",sfxGain,0.1); }
+  else if(name === "alarm"){ [0,0.22,0.44].forEach(function(d){ tone(1175,t+d,0.16,"square",sfxGain,0.14); }); }
+  else if(name === "dayend"){ [784,659,523,392].forEach(function(f,i){ tone(f,t+i*0.22,0.4,"triangle",sfxGain,0.35); }); }
+  else if(name === "wake"){ [523,659,784].forEach(function(f,i){ tone(f,t+i*0.13,0.3,"sine",sfxGain,0.35); }); }
+}
+document.addEventListener("pointerdown", function(){ ensureAudio(); }, {once:false});
+
+/* ================= 背景SVG ================= */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function person(x,y,shirt,skin){
+  return '<g transform="translate('+x+','+y+')">'
+    +'<ellipse cx="0" cy="118" rx="34" ry="8" fill="rgba(0,0,0,.15)"/>'
+    +'<rect x="-17" y="52" width="13" height="62" rx="6" fill="#4a5568"/>'
+    +'<rect x="5" y="52" width="13" height="62" rx="6" fill="#4a5568"/>'
+    +'<rect x="-27" y="2" width="54" height="58" rx="16" fill="'+shirt+'"/>'
+    +'<rect x="-40" y="8" width="14" height="46" rx="7" fill="'+shirt+'"/>'
+    +'<rect x="26" y="8" width="14" height="46" rx="7" fill="'+shirt+'"/>'
+    +'<circle cx="0" cy="-26" r="27" fill="'+(skin||"#ffd9b3")+'"/>'
+    +'<path d="M-27 -30 a27 27 0 0 1 54 0 l0 -6 a27 20 0 0 0 -54 0 z" fill="#4a3428"/>'
+    +'<circle cx="-9" cy="-24" r="3" fill="#333"/><circle cx="9" cy="-24" r="3" fill="#333"/>'
+    +'<path d="M-8 -12 q8 7 16 0" stroke="#b5654a" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
+}
+function sky(top,bottom){
+  return '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0" stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient></defs>'
+    +'<rect width="800" height="600" fill="url(#sky)"/>'
+    +'<circle cx="700" cy="80" r="42" fill="#ffd95e"/><circle cx="700" cy="80" r="58" fill="#ffd95e" opacity=".3"/>'
+    +'<g fill="#ffffff" opacity=".9"><ellipse cx="150" cy="80" rx="62" ry="24"/><ellipse cx="195" cy="66" rx="44" ry="20"/>'
+    +'<ellipse cx="480" cy="58" rx="52" ry="20"/><ellipse cx="518" cy="46" rx="36" ry="16"/></g>';
+}
+function shopScene(sign, awning, wall, goods, npcShirt){
+  var s = sky("#aee2f5","#e8f7ee");
+  s += '<rect y="470" width="800" height="130" fill="#d9c9a8"/><rect y="470" width="800" height="14" fill="#c4ae84"/>';
+  s += '<rect x="90" y="150" width="620" height="330" rx="10" fill="'+wall+'"/>';
+  s += '<rect x="90" y="150" width="620" height="66" fill="#fffdf7"/>'
+     + '<text x="135" y="198" font-size="42" font-weight="bold" fill="#37474f">'+esc(sign)+'</text>';
+  for(var i=0;i<8;i++){
+    s += '<path d="M'+(90+i*77.5)+' 216 h77.5 l-12 52 h-53.5 z" fill="'+(i%2? "#fffdf7":awning)+'"/>';
+  }
+  s += person(255,282,npcShirt);
+  s += '<rect x="130" y="400" width="540" height="26" rx="8" fill="#8a5a3b"/>'
+     + '<rect x="150" y="426" width="500" height="54" fill="#a9744f"/>';
+  s += goods;
+  return s;
+}
+function goodsRow(kind){
+  var g = "";
+  for(var i=0;i<5;i++){
+    var x = 180 + i*110;
+    if(kind==="fish"){
+      g += '<g transform="translate('+x+',392)"><ellipse rx="40" ry="15" fill="#7fb3d9"/>'
+        +'<path d="M36 0 l26 -16 v32 z" fill="#5b93bd"/><circle cx="-24" cy="-4" r="4" fill="#263238"/></g>';
+    }else if(kind==="veg"){
+      g += '<g transform="translate('+x+',388)"><circle r="22" fill="'+(i%2?"#e4572e":"#d64545")+'"/>'
+        +'<path d="M0 -20 q4 -14 16 -16" stroke="#3d9b4f" stroke-width="5" fill="none"/>'
+        +'<ellipse cx="12" cy="-30" rx="12" ry="6" fill="#57a773" transform="rotate(-25 12 -30)"/></g>';
+    }else if(kind==="bread"){
+      g += '<g transform="translate('+x+',390)"><ellipse rx="38" ry="21" fill="#e0a458"/>'
+        +'<path d="M-20 -12 l10 10 M-2 -16 l10 10 M16 -12 l10 10" stroke="#b97c33" stroke-width="5" stroke-linecap="round"/></g>';
+    }else if(kind==="cafe"){
+      g += '<g transform="translate('+x+',384)"><path d="M-20 -16 h40 l-6 38 h-28 z" fill="#fff"/>'
+        +'<rect x="-20" y="-16" width="40" height="9" fill="#8a5a3b"/>'
+        +'<path d="M-6 -28 q6 -10 0 -20 M8 -28 q6 -10 0 -20" stroke="#b0bec5" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+    }else{
+      g += '<g transform="translate('+x+',382)"><rect x="-17" y="-26" width="34" height="48" rx="5" fill="'+["#2e6fdb","#ef7fa8","#f6b73c","#1b8a7a","#e4572e"][i]+'"/>'
+        +'<rect x="-17" y="-8" width="34" height="12" fill="#ffffff" opacity=".85"/></g>';
+    }
+  }
+  return g;
+}
+function sceneSVG(loc){
+  var s = "";
+  if(loc === "home"){
+    var night = !S.awake || S.minutes >= 19*60;
+    s = '<rect width="800" height="600" fill="'+(night?"#3b4466":"#f7e8cf")+'"/>';
+    s += '<rect y="440" width="800" height="160" fill="'+(night?"#5a4a3a":"#c99b6a")+'"/>';
+    for(var i=0;i<6;i++) s += '<rect y="'+(462+i*24)+'" width="800" height="3" fill="rgba(0,0,0,.08)"/>';
+    /* 窓 */
+    s += '<rect x="520" y="70" width="210" height="210" rx="10" fill="'+(night?"#1d2748":"#bfe9f7")+'" stroke="#8a5a3b" stroke-width="12"/>';
+    if(night){
+      s += '<circle cx="665" cy="125" r="26" fill="#f7ead0"/><circle cx="655" cy="118" r="22" fill="#1d2748"/>';
+      [[560,110],[600,180],[690,215],[565,240]].forEach(function(p){
+        s += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="#fff"/>';
+      });
+    }else{
+      s += '<circle cx="665" cy="125" r="30" fill="#ffd95e"/>'
+        + '<ellipse cx="585" cy="150" rx="42" ry="16" fill="#fff"/><ellipse cx="640" cy="225" rx="50" ry="18" fill="#fff"/>';
+    }
+    s += '<rect x="618" y="70" width="9" height="210" fill="#8a5a3b"/><rect x="520" y="168" width="210" height="9" fill="#8a5a3b"/>';
+    s += '<path d="M500 55 h44 v240 q-22 -18 -44 0 z" fill="#ef7fa8"/><path d="M706 55 h44 v240 q-22 -18 -44 0 z" fill="#ef7fa8"/>';
+    /* 額・時計 */
+    s += '<rect x="90" y="80" width="150" height="110" rx="8" fill="#fffdf7" stroke="#c47b2a" stroke-width="8"/>'
+      + '<circle cx="135" cy="120" r="20" fill="#ffd95e"/><path d="M98 182 l45 -42 34 30 26 -20 30 32 z" fill="#57a773"/>';
+    s += '<circle cx="345" cy="120" r="42" fill="#fffdf7" stroke="#8a5a3b" stroke-width="8"/>'
+      + '<path d="M345 120 L345 92 M345 120 L365 132" stroke="#37474f" stroke-width="6" stroke-linecap="round"/>';
+    /* ベッド */
+    s += '<rect x="60" y="330" width="360" height="130" rx="16" fill="#7a4a2b"/>'
+      + '<rect x="60" y="300" width="60" height="160" rx="14" fill="#8a5a3b"/>'
+      + '<rect x="105" y="345" width="315" height="80" rx="18" fill="#fff"/>'
+      + '<rect x="118" y="330" width="105" height="42" rx="18" fill="#ffffff" stroke="#e0d5c0" stroke-width="3"/>'
+      + '<path d="M205 345 h215 v80 h-215 q30 -40 0 -80z" fill="#5db9e8"/>'
+      + '<path d="M205 345 h215 v26 h-215 q14 -13 0 -26z" fill="#8fd0ee"/>';
+    if(!S.awake){
+      s += '<circle cx="185" cy="338" r="27" fill="#ffd9b3"/>'
+        + '<path d="M158 334 a27 27 0 0 1 54 0 l0 -8 a27 20 0 0 0 -54 0z" fill="#4a3428"/>'
+        + '<path d="M172 342 q5 4 10 0 M192 342 q5 4 10 0" stroke="#8a5a3b" stroke-width="3" fill="none" stroke-linecap="round"/>'
+        + '<text x="250" y="285" font-size="34" font-weight="bold" fill="#cfd8ff">Z</text>'
+        + '<text x="282" y="252" font-size="44" font-weight="bold" fill="#cfd8ff">Z</text>'
+        + '<text x="322" y="208" font-size="58" font-weight="bold" fill="#cfd8ff">Z</text>';
+    }
+    /* テーブルと椅子・ランプ */
+    s += '<rect x="540" y="395" width="200" height="20" rx="8" fill="#8a5a3b"/>'
+      + '<rect x="560" y="415" width="16" height="80" fill="#7a4a2b"/><rect x="704" y="415" width="16" height="80" fill="#7a4a2b"/>'
+      + '<ellipse cx="640" cy="388" rx="42" ry="11" fill="#fff"/><circle cx="625" cy="380" r="12" fill="#e4572e"/><circle cx="652" cy="378" r="12" fill="#f6b73c"/>'
+      + '<path d="M455 440 v-95" stroke="#5d4037" stroke-width="8"/><path d="M420 345 h70 l-14 -52 h-42z" fill="'+(night?"#ffd95e":"#f6b73c")+'"/>'
+      + (night ? '<circle cx="455" cy="330" r="70" fill="#ffd95e" opacity=".22"/>' : '');
+    if(S.awake) s += person(455,300,"#e4572e");
+  }
+  else if(loc === "fish")   s = shopScene("생선 가게","#2e6fdb","#dceefb",goodsRow("fish"),"#2e6fdb");
+  else if(loc === "veg")    s = shopScene("채소 가게","#3d9b4f","#e4f3df",goodsRow("veg"),"#3d9b4f");
+  else if(loc === "bakery") s = shopScene("빵집","#c47b2a","#fbeed9",goodsRow("bread"),"#c47b2a");
+  else if(loc === "cafe")   s = shopScene("카페","#8a5a3b","#f3e6d8",goodsRow("cafe"),"#8a5a3b");
+  else if(loc === "conv")   s = shopScene("편의점","#1b8a7a","#dff2ee",goodsRow("conv"),"#1b8a7a");
+  else if(loc === "park"){
+    s = sky("#aee2f5","#eafaf0");
+    s += '<rect y="400" width="800" height="200" fill="#8fce7e"/>'
+      + '<path d="M330 600 L385 400 h60 L520 600z" fill="#e8ddc4"/>';
+    [[110,330,1.15],[255,300,.85],[600,310,.95],[715,345,1.2]].forEach(function(t){
+      var x=t[0],y=t[1],k=t[2];
+      s += '<g transform="translate('+x+','+y+') scale('+k+')">'
+        + '<rect x="-11" y="0" width="22" height="105" rx="8" fill="#7a4a2b"/>'
+        + '<circle cx="0" cy="-55" r="62" fill="#57a773"/><circle cx="-48" cy="-18" r="42" fill="#6cb98a"/>'
+        + '<circle cx="48" cy="-18" r="42" fill="#4c9a68"/>'
+        + '<circle cx="-25" cy="-70" r="7" fill="#ef7fa8"/><circle cx="30" cy="-45" r="7" fill="#ef7fa8"/>'
+        + '<circle cx="5" cy="-95" r="7" fill="#f6b73c"/></g>';
+    });
+    s += '<g transform="translate(150,455)"><rect x="-85" y="0" width="170" height="14" rx="6" fill="#8a5a3b"/>'
+      + '<rect x="-85" y="-34" width="170" height="12" rx="6" fill="#a9744f"/>'
+      + '<rect x="-72" y="14" width="12" height="42" fill="#5d4037"/><rect x="60" y="14" width="12" height="42" fill="#5d4037"/></g>';
+    for(var i=0;i<14;i++){
+      var fx = 40 + (i*57)%730, fy = 500 + (i*37)%80;
+      s += '<circle cx="'+fx+'" cy="'+fy+'" r="6" fill="'+["#ef7fa8","#f6b73c","#fff"][i%3]+'"/>';
+    }
+    s += person(520,330,"#57a773");
+  }
+  else if(loc === "busstop" || loc === "nexttown"){
+    s = sky(loc==="nexttown" ? "#f7c98b" : "#aee2f5", loc==="nexttown" ? "#fdeeda" : "#e8f7ee");
+    if(loc === "nexttown"){
+      [[40,190,150,"#c9a2c0"],[205,140,170,"#9db8d9"],[560,160,160,"#a8c6a2"],[665,215,120,"#e0b48f"]].forEach(function(b){
+        s += '<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+(470-b[1])+'" fill="'+b[3]+'"/>';
+        for(var r=0;r<4;r++) for(var c=0;c<3;c++)
+          s += '<rect x="'+(b[0]+18+c*44)+'" y="'+(b[1]+24+r*56)+'" width="28" height="34" fill="#fff8e1" opacity=".9"/>';
+      });
+      s += '<rect x="330" y="120" width="150" height="64" rx="12" fill="#fffdf7" stroke="#c47b2a" stroke-width="6"/>'
+        + '<text x="405" y="163" text-anchor="middle" font-size="34" font-weight="bold" fill="#8a5a3b">다음 마을</text>';
+    }else{
+      s += '<rect y="380" width="800" height="95" fill="#8fce7e"/>';
+      [[90,300],[700,290]].forEach(function(t){
+        s += '<g transform="translate('+t[0]+','+t[1]+')"><rect x="-10" y="0" width="20" height="90" rx="8" fill="#7a4a2b"/>'
+          + '<circle cx="0" cy="-48" r="55" fill="#57a773"/><circle cx="-42" cy="-14" r="36" fill="#6cb98a"/>'
+          + '<circle cx="42" cy="-14" r="36" fill="#4c9a68"/></g>';
+      });
+    }
+    s += '<rect y="470" width="800" height="130" fill="#6b7684"/><rect y="470" width="800" height="12" fill="#d9c9a8"/>';
+    for(var i=0;i<6;i++) s += '<rect x="'+(20+i*140)+'" y="528" width="76" height="10" rx="5" fill="#fff"/>';
+    /* バス停の標識とベンチ */
+    s += '<rect x="168" y="215" width="12" height="255" fill="#5d6d75"/>'
+      + '<rect x="105" y="140" width="140" height="86" rx="14" fill="#2e6fdb" stroke="#fff" stroke-width="6"/>'
+      + '<text x="175" y="182" text-anchor="middle" font-size="30" font-weight="bold" fill="#fff">버스</text>'
+      + '<text x="175" y="212" text-anchor="middle" font-size="19" fill="#cfe4ff">정류장</text>'
+      + '<g transform="translate(420,430)"><rect x="-105" y="0" width="210" height="14" rx="6" fill="#8a5a3b"/>'
+      + '<rect x="-90" y="14" width="12" height="40" fill="#5d4037"/><rect x="78" y="14" width="12" height="40" fill="#5d4037"/></g>';
+    /* バス */
+    s += '<g transform="translate(585,395)"><rect x="-150" y="-118" width="300" height="150" rx="26" fill="#f6b73c"/>'
+      + '<rect x="-150" y="-40" width="300" height="26" fill="#e4572e"/>'
+      + '<rect x="-132" y="-100" width="58" height="48" rx="8" fill="#cfeefb"/><rect x="-62" y="-100" width="58" height="48" rx="8" fill="#cfeefb"/>'
+      + '<rect x="8" y="-100" width="58" height="48" rx="8" fill="#cfeefb"/><rect x="78" y="-100" width="54" height="48" rx="8" fill="#cfeefb"/>'
+      + '<text x="0" y="-2" text-anchor="middle" font-size="27" font-weight="bold" fill="#fff">마을 버스</text>'
+      + '<circle cx="-92" cy="38" r="27" fill="#37474f"/><circle cx="-92" cy="38" r="12" fill="#b0bec5"/>'
+      + '<circle cx="95" cy="38" r="27" fill="#37474f"/><circle cx="95" cy="38" r="12" fill="#b0bec5"/></g>';
+    if(loc === "nexttown") s += person(300,320,"#e4572e");
+  }
+  else if(loc === "bus"){
+    s = '<rect width="800" height="600" fill="#f3e2c2"/>';
+    s += '<rect width="800" height="120" fill="#e8d3ac"/>';
+    for(var i=0;i<4;i++){
+      var x = 45 + i*195;
+      s += '<rect x="'+x+'" y="55" width="165" height="185" rx="20" fill="#bfe9f7" stroke="#8a5a3b" stroke-width="10"/>'
+        + '<circle cx="'+(x+125)+'" cy="100" r="20" fill="#ffd95e"/>'
+        + '<path d="M'+x+' 240 q45 -55 85 -18 q40 -34 80 18z" fill="#8fce7e"/>';
+    }
+    s += '<rect y="430" width="800" height="170" fill="#a9744f"/>';
+    [70,300,530].forEach(function(x){
+      s += '<g transform="translate('+x+',330)"><rect width="180" height="130" rx="22" fill="#2e6fdb"/>'
+        + '<rect x="14" y="14" width="152" height="102" rx="16" fill="#4a8ae0"/></g>';
+    });
+    s += '<rect x="0" y="262" width="800" height="14" fill="#c0c8cc"/>'
+      + '<path d="M400 262 v34" stroke="#8a979e" stroke-width="8"/>'
+      + '<circle cx="400" cy="322" r="25" fill="none" stroke="#e4572e" stroke-width="10"/>';
+    s += person(640,300,"#5d6d75");
+    s += '<rect x="255" y="8" width="290" height="44" rx="12" fill="#37474f"/>'
+      + '<text x="400" y="39" text-anchor="middle" font-size="25" font-weight="bold" fill="#ffd95e">다음 정류장…</text>';
+  }
+  return '<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="場面の絵">'+s+'</svg>';
+}
+function spotIcon(kind){
+  var p = {
+    house:'<path d="M4 13 L14 4 L24 13 V24 H17 V17 H11 V24 H4Z" fill="#fff"/>',
+    fish:'<ellipse cx="13" cy="14" rx="9" ry="5.5" fill="#fff"/><path d="M21 14 l6-5 v10z" fill="#fff"/><circle cx="8" cy="12.5" r="1.6" fill="#2e6fdb"/>',
+    apple:'<circle cx="14" cy="16" r="8" fill="#fff"/><path d="M14 9 q1-5 6-6" stroke="#fff" stroke-width="2.4" fill="none"/>',
+    bread:'<ellipse cx="14" cy="15" rx="10" ry="7" fill="#fff"/><path d="M9 11 l3 3 M14 10 l3 3" stroke="#c47b2a" stroke-width="2"/>',
+    cup:'<path d="M6 8 h14 l-2 14 H8Z" fill="#fff"/><rect x="6" y="8" width="14" height="3.4" fill="#5d4037"/>',
+    store:'<path d="M4 10 l2-5 h16 l2 5 a3.4 3.4 0 0 1-6.8 0 a3.4 3.4 0 0 1-6.4 0 A3.4 3.4 0 0 1 4 10Z" fill="#fff"/><rect x="6" y="15" width="16" height="9" fill="#fff"/>',
+    tree:'<rect x="12.4" y="16" width="3.4" height="8" fill="#fff"/><circle cx="14" cy="10" r="7.5" fill="#fff"/>',
+    bus:'<rect x="4" y="5" width="20" height="15" rx="3.5" fill="#fff"/><rect x="6.5" y="8" width="15" height="5.5" fill="#e0a100"/><circle cx="9" cy="22.5" r="2.6" fill="#fff"/><circle cx="19" cy="22.5" r="2.6" fill="#fff"/>'
+  };
+  return '<svg viewBox="0 0 28 28" aria-hidden="true">'+(p[kind]||p.house)+'</svg>';
+}
+
+/* ================= 表示 ================= */
+var $ = function(id){ return document.getElementById(id); };
+var message = "", bubble = null; /* bubble: {ko, jp, who} */
+function fmtTime(){
+  var h = Math.floor(S.minutes/60)%24, m = S.minutes%60;
+  return h + ":" + (m<10?"0":"") + m;
+}
+function locLabel(){
+  if(S.loc==="bus") return {name:"バスの中", ko:"버스 안"};
+  if(S.loc==="nexttown") return {name:"次の町", ko:"다음 마을"};
+  return PLACES[S.loc];
+}
+function needWord(v){ return v<30?"大丈夫":v<55?"少し":v<78?"けっこう":"かなり！"; }
+
+var GOALS = [
+  ["wake","朝、韓国語で起きる"],["eat","何か食べる"],["drink","何か飲む"],
+  ["buy","お店で2つ買う"],["talk","2人と話す"],["park","公園の人と話す"],
+  ["bus","バスに乗って降りる"],["home","家に帰って寝る"]
+];
+function goalDone(id){
+  if(id==="buy") return S.buyCount>=2;
+  if(id==="talk") return S.talkCount>=2;
+  return !!S.goals[id];
+}
+
+function render(){
+  $("dayLab").textContent = S.day + "日目";
+  $("clock").textContent = fmtTime();
+  $("money").textContent = S.money.toLocaleString("ja-JP");
+  $("hungerBar").style.width = S.hunger + "%";
+  $("thirstBar").style.width = S.thirst + "%";
+  $("hungerLab").textContent = needWord(S.hunger);
+  $("thirstLab").textContent = needWord(S.thirst);
+  $("bgmBtn").setAttribute("aria-pressed", S.bgm);
+  $("sfxBtn").setAttribute("aria-pressed", S.sfx);
+
+  var lab = locLabel();
+  var html = sceneSVG(S.loc);
+  html += '<div class="locname">'+esc(lab.name)+'<small>'+esc(lab.ko)+'</small></div>';
+  if(bubble){
+    html += '<div class="bubble"><b>'+esc(bubble.who)+'</b><br><span class="ko">'+esc(bubble.ko)+'</span>'
+      + (bubble.jp ? '<br>'+esc(bubble.jp) : '') + '</div>';
+  }
+  $("scene").innerHTML = html;
+  $("msg").innerHTML = message;
+
+  renderActions(); renderMap(); renderGoals(); renderInv(); renderLearned();
+  var showAlert = (S.busPhase === "arrival");
+  $("busAlert").classList.toggle("show", showAlert && !panelOpen);
+  save();
+}
+function actBtn(label, sub, cls, fn, disabled){
+  var b = document.createElement("button");
+  b.className = "act" + (cls ? " "+cls : "");
+  b.innerHTML = esc(label) + (sub ? "<small>"+esc(sub)+"</small>" : "");
+  b.disabled = !!disabled;
+  b.addEventListener("click", function(){ ensureAudio(); sfx("tap"); fn(); });
+  return b;
+}
+function renderActions(){
+  var box = $("actions"); box.innerHTML = "";
+  if(!S.awake){
+    box.appendChild(actBtn("起きる","韓国語で「起きます」と言おう","primary wide", function(){
+      openChallenge({phrase:"wake", action:{type:"wake"},
+        situation:"朝だ。目が覚めたけど、韓国語で言わないと起き上がれない…",
+        say:"「<b>起きます</b>」と言おう"});
+    }));
+    return;
+  }
+  if(S.busPhase === "arrival"){
+    box.appendChild(actBtn("降りる！","制限時間内に「降ります」と言おう","primary wide", reopenBusOff));
+    return;
+  }
+  if(S.loc === "bus"){
+    box.appendChild(actBtn("バスに乗っている…","","wide", function(){}, true));
+    return;
+  }
+  if(S.loc === "nexttown"){
+    box.appendChild(actBtn("帰りのバスに乗る","「乗ります」と言おう","primary wide", function(){
+      openChallenge({phrase:"ride", action:{type:"ride", dest:"busstop"},
+        situation:"次の町まで来てしまった。帰りのバスが来た！",
+        say:"「<b>乗ります</b>」と言って乗ろう"});
+    }));
+    return;
+  }
+  var place = PLACES[S.loc];
+  if(S.loc === "home"){
+    box.appendChild(actBtn("寝る","「寝ます」と言おう（1日が終わる）","teal", function(){
+      openChallenge({phrase:"sleep", action:{type:"sleep"},
+        situation:"家にいる。今日はもう寝ようかな。",
+        say:"「<b>寝ます</b>」と言おう"});
+    }));
+    box.appendChild(actBtn("町の地図から出かける","下の地図で場所をタップ","","", function(){
+      $("mapCard").scrollIntoView({behavior:"smooth", block:"center"});
+    }));
+  }
+  if(place && place.npc){
+    var isPark = S.loc === "park";
+    box.appendChild(actBtn(place.npc+"と話す","「こんにちは」と言おう","primary", function(){
+      openChallenge({phrase:"greet", action:{type:"talk", loc:S.loc},
+        situation:place.npc+"がいる。まずはあいさつから。",
+        say:"「<b>こんにちは</b>」と言おう"});
+    }));
+    if(isPark){
+      box.appendChild(actBtn("天気の話をする","「天気がいいですね」と言おう","", function(){
+        openChallenge({phrase:"weather", action:{type:"parkTalk"},
+          situation:"公園で散歩中の人と立ち話。",
+          say:"「<b>天気がいいですね</b>」と言おう"});
+      }));
+      box.appendChild(actBtn("散歩する","「散歩します」と言おう","", function(){
+        openChallenge({phrase:"walkPark", action:{type:"stroll"},
+          situation:"公園をぐるっと歩きたい。",
+          say:"「<b>散歩します</b>」と言おう"});
+      }));
+    }
+  }
+  if(place && place.items){
+    place.items.forEach(function(id){
+      var it = ITEMS[id];
+      box.appendChild(actBtn(it.name+"（"+it.ko+"）の値段を聞く","「いくらですか？」と言おう","", function(){
+        openChallenge({phrase:"price", action:{type:"price", item:id, loc:S.loc},
+          situation:it.name+"（"+it.ko+"）が気になる。値段を聞いてみよう。",
+          say:"「<b>いくらですか？</b>」と聞こう"});
+      }));
+      box.appendChild(actBtn(it.name+"を買う","「買います／ください」と言おう","teal", function(){
+        openChallenge({phrase:"buy", action:{type:"buy", item:id, loc:S.loc},
+          situation:it.name+"（"+it.ko+"・"+it.kana+"）を買いたい。値段は"+it.price.toLocaleString()+"ウォン。",
+          say:"「<b>買います</b>」か「<b>ください</b>」と言おう"});
+      }));
+    });
+    box.appendChild(actBtn("ありがとうと言う","「ありがとうございます」と言おう","wide", function(){
+      openChallenge({phrase:"thanks", action:{type:"thanks", loc:S.loc},
+        situation:"お店を出る前に、お礼を言おう。",
+        say:"「<b>ありがとうございます</b>」と言おう"});
+    }));
+  }
+  if(S.loc === "busstop"){
+    box.appendChild(actBtn("バスに乗る（公園前まで）","「乗ります」と言おう","primary wide", function(){
+      openChallenge({phrase:"ride", action:{type:"ride", dest:"park"},
+        situation:"公園前行きのバスが来た。降りるときも韓国語が必要だよ。",
+        say:"「<b>乗ります</b>」と言って乗ろう"});
+    }));
+  }
+}
+function renderMap(){
+  var map = $("map");
+  Array.prototype.slice.call(map.querySelectorAll(".spot")).forEach(function(n){ n.remove(); });
+  MAP_ORDER.forEach(function(id){
+    var p = PLACES[id];
+    var b = document.createElement("button");
+    b.className = "spot" + (S.loc===id ? " here" : "");
+    b.style.left = p.x + "%"; b.style.top = p.y + "%";
+    b.innerHTML = '<span class="pin" style="background:'+p.color+'">'+spotIcon(p.icon)+'</span>'
+      + '<span class="nm">'+esc(p.name)+'</span>';
+    b.disabled = !S.awake || S.busPhase === "arrival" || S.loc === "bus" || S.loc === "nexttown";
+    b.setAttribute("aria-label", p.name + "へ行く");
+    b.addEventListener("click", function(){ ensureAudio(); sfx("tap"); chooseDestination(id); });
+    map.appendChild(b);
+  });
+}
+function renderGoals(){
+  $("goals").innerHTML = GOALS.map(function(g){
+    var done = goalDone(g[0]);
+    return '<li class="'+(done?"done":"")+'"><span class="box">'+(done?"✓":"")+'</span>'+esc(g[1])+'</li>';
+  }).join("");
+}
+function renderInv(){
+  var box = $("inv"); box.innerHTML = "";
+  if(!S.inv.length){
+    box.innerHTML = '<span class="empty">何も持っていない。お店で買おう。</span>';
+    return;
+  }
+  S.inv.forEach(function(id, idx){
+    var it = ITEMS[id];
+    var b = document.createElement("button");
+    b.innerHTML = esc(it.name) + "（" + esc(it.ko) + "）<small>"
+      + (it.type==="drink" ? "タップして「飲みます」と言う" : "タップして「食べます」と言う") + "</small>";
+    b.disabled = !S.awake || S.busPhase === "arrival";
+    b.addEventListener("click", function(){
+      ensureAudio(); sfx("tap");
+      var isDrink = it.type === "drink";
+      openChallenge({phrase:isDrink?"drink":"eat", action:{type:"consume", index:idx, item:id},
+        situation:it.name+"（"+it.ko+"・"+it.kana+"）を持っている。",
+        say:"「<b>"+(isDrink?"飲みます":"食べます")+"</b>」と言おう"});
+    });
+    box.appendChild(b);
+  });
+}
+function renderLearned(){
+  var keys = Object.keys(S.learned);
+  $("learnedCount").textContent = keys.length + "表現";
+  if(!keys.length){
+    $("learned").innerHTML = '<li class="empty">まだない。韓国語で行動すると、ここにたまっていくよ。</li>';
+    return;
+  }
+  $("learned").innerHTML = "";
+  keys.sort(function(a,b){ return S.learned[b].count - S.learned[a].count; }).forEach(function(ko){
+    var e = S.learned[ko];
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="ko">'+esc(ko)+'</span>'
+      + '<span class="meta">'+esc(e.jp)+(e.kana ? " ・ "+esc(e.kana) : "")+'</span>'
+      + '<span class="cnt">'+e.count+'回</span>';
+    var b = document.createElement("button");
+    b.className = "saybtn"; b.textContent = "🔊 聞く";
+    b.addEventListener("click", function(){ ensureAudio(); speakKo(ko); });
+    li.appendChild(b);
+    $("learned").appendChild(li);
+  });
+}
+
+/* ================= 進行 ================= */
+function advance(min, hunger, thirst){
+  S.minutes += min;
+  S.hunger = Math.max(0, Math.min(100, S.hunger + (hunger||0)));
+  S.thirst = Math.max(0, Math.min(100, S.thirst + (thirst||0)));
+}
+function learn(ko, jp, kana){
+  if(!S.learned[ko]) S.learned[ko] = {jp:jp, kana:kana||"", count:0};
+  S.learned[ko].count++;
+}
+function warnNeeds(){
+  if(S.hunger >= 85) return " おなかがペコペコだ。何か食べよう。";
+  if(S.thirst >= 85) return " のどがカラカラだ。何か飲もう。";
+  if(S.minutes >= 21*60) return " 夜遅くなってきた。家に帰って寝よう。";
+  return "";
+}
+function chooseDestination(id){
+  if(id === S.loc){
+    message = "もう<b>"+esc(PLACES[id].name)+"</b>にいるよ。";
+    render(); return;
+  }
+  if(id === "home"){
+    openChallenge({phrase:"home", action:{type:"move", dest:"home"},
+      situation:"家に帰りたい。韓国語で言わないと帰れない。",
+      say:"「<b>帰ります</b>」と言おう"});
+  }else{
+    openChallenge({phrase:"move", action:{type:"move", dest:id},
+      situation:PLACES[id].name+"（"+PLACES[id].ko+"）へ行きたい。どうやって行く？",
+      say:"「<b>行きます</b>」「<b>歩きます</b>」「<b>走ります</b>」のどれか言おう"});
+  }
+}
+function doAction(action, matched){
+  bubble = null;
+  var place = PLACES[S.loc];
+  if(action.type === "wake"){
+    S.awake = true; S.goals.wake = true;
+    advance(10, 4, 4);
+    message = "<b>起きた！</b> 오늘도 화이팅!（今日もがんばろう）まずは朝ごはんか、町へ出かけよう。";
+    sfx("wake");
+  }
+  else if(action.type === "move"){
+    var dest = PLACES[action.dest];
+    if(action.dest === "home"){
+      advance(15, 5, 5); S.loc = "home";
+      message = "<b>家に帰った。</b>ただいま！（다녀왔어요）";
+    }else{
+      var run = /뛰|달려/.test(matched), walk = /걸어/.test(matched);
+      if(run){ advance(8, 9, 9); message = "<b>走って"+esc(dest.name)+"に着いた！</b>速いけどおなかがすいた。"; }
+      else if(walk){ advance(22, 6, 6); message = "<b>歩いて"+esc(dest.name)+"に着いた。</b>いい散歩だった。"; }
+      else { advance(15, 5, 5); message = "<b>"+esc(dest.name)+"に着いた。</b>"; }
+      S.loc = action.dest;
+      if(dest.npc) bubble = {who:dest.npc, ko:dest.greet, jp:dest.greetJp};
+    }
+    sfx("move");
+    message += warnNeeds();
+  }
+  else if(action.type === "talk"){
+    advance(5, 2, 2);
+    if(!S.talkedToday[action.loc]){ S.talkedToday[action.loc] = true; S.talkCount++; }
+    if(action.loc === "park") S.goals.park = true;
+    bubble = {who:place.npc, ko:place.greet, jp:place.greetJp};
+    message = "あいさつできた！「<b>안녕하세요</b>」は旅行でもいちばん使う言葉だよ。";
+    sfx("success");
+  }
+  else if(action.type === "parkTalk"){
+    advance(8, 3, 3); S.goals.park = true;
+    bubble = {who:"散歩中の人", ko:"그러게요! 산책하기 좋아요.", jp:"ほんとですね！散歩にぴったりです。"};
+    message = "天気の話で盛り上がった。";
+    sfx("success");
+  }
+  else if(action.type === "stroll"){
+    advance(25, 8, 8);
+    message = "<b>公園を散歩した。</b>気持ちいい！でも少しおなかがすいた。";
+    sfx("move"); message += warnNeeds();
+  }
+  else if(action.type === "price"){
+    var it = ITEMS[action.item];
+    advance(3, 1, 1);
+    learn(it.ko, it.name, it.kana);
+    bubble = {who:place.npc, ko:it.ko+"은(는) "+it.price.toLocaleString()+"원이에요.",
+              jp:it.name+"は"+it.price.toLocaleString()+"ウォンです。"};
+    message = "値段を聞けた！「<b>얼마예요?</b>」は買い物の必需品。";
+    sfx("success");
+  }
+  else if(action.type === "buy"){
+    var item = ITEMS[action.item];
+    if(S.money < item.price){
+      message = "お金が足りない…（"+item.price.toLocaleString()+"ウォン必要）安いものを買おう。";
+      sfx("fail"); render(); return;
+    }
+    S.money -= item.price; S.inv.push(action.item); S.buyCount++;
+    advance(5, 2, 2);
+    learn(item.ko, item.name, item.kana);
+    bubble = {who:place.npc, ko:"감사합니다! 여기 있어요.", jp:"ありがとうございます！はい、どうぞ。"};
+    message = "<b>"+esc(item.name)+"（"+esc(item.ko)+"）を買った！</b>持ち物に入ったよ。";
+    sfx("buy");
+  }
+  else if(action.type === "thanks"){
+    advance(2, 0, 0);
+    bubble = {who:place.npc, ko:"또 오세요!", jp:"また来てくださいね！"};
+    message = "お礼が言えた。気持ちのいい買い物だった。";
+    sfx("success");
+  }
+  else if(action.type === "consume"){
+    var idx = S.inv.indexOf(action.item);
+    if(idx < 0){ render(); return; }
+    S.inv.splice(idx, 1);
+    var food = ITEMS[action.item];
+    advance(10, 0, 0);
+    if(food.type === "drink"){
+      S.thirst = Math.max(0, S.thirst - 55); S.goals.drink = true;
+      message = "<b>"+esc(food.name)+"を飲んだ。</b>のどが潤った！（시원해요）";
+      sfx("drink");
+    }else{
+      S.hunger = Math.max(0, S.hunger - 55); S.goals.eat = true;
+      message = "<b>"+esc(food.name)+"を食べた。</b>おいしい！（맛있어요）";
+      sfx("eat");
+    }
+    learn(food.type==="drink" ? "시원해요" : "맛있어요",
+          food.type==="drink" ? "冷たくて気持ちいい" : "おいしいです",
+          food.type==="drink" ? "シウォネヨ" : "マシッソヨ");
+  }
+  else if(action.type === "ride"){
+    S.loc = "bus"; S.busDest = action.dest; S.busPhase = "riding";
+    S.money = Math.max(0, S.money - 1500);
+    advance(6, 2, 2);
+    message = "<b>バスに乗った！</b>運賃1,500ウォン。目的地に着いたら、すばやく「降ります」と言おう。";
+    sfx("bus");
+    render();
+    setTimeout(arriveBus, 3200);
+    return;
+  }
+  else if(action.type === "getoff"){
+    stopBusTimer();
+    S.busPhase = null;
+    S.loc = S.busDest || "park";
+    S.goals.bus = true;
+    advance(3, 1, 1);
+    var dp = PLACES[S.loc];
+    message = "<b>降りられた！</b>"+esc(dp.name)+"に着いた。";
+    if(dp.npc) bubble = {who:dp.npc, ko:dp.greet, jp:dp.greetJp};
+    sfx("success");
+  }
+  else if(action.type === "sleep"){
+    var doneCount = GOALS.filter(function(g){ return goalDone(g[0]); }).length;
+    S.goals.home = true;
+    sfx("dayend");
+    S.day++; S.minutes = 7*60; S.awake = false; S.loc = "home";
+    S.hunger = 40; S.thirst = 35; S.goals = {}; S.buyCount = 0; S.talkCount = 0;
+    S.talkedToday = {}; S.money += 20000;
+    message = "<b>"+(S.day-1)+"日目おつかれさま！</b>目標は"+doneCount+"／"+GOALS.length
+      +"個達成。お小遣い20,000ウォンをもらった。新しい朝だ。「起きます」と言って始めよう。";
+  }
+  render();
+}
+
+/* ================= バス降車イベント ================= */
+var busRemainMs = 25000, busTimerId = null;
+function arriveBus(){
+  if(S.busPhase !== "riding") return;
+  S.busPhase = "arrival";
+  busRemainMs = 25000;
+  sfx("alarm");
+  message = "<b>目的地に着いた！</b>25秒以内に「降ります」と言わないと、次の町まで行っちゃう！";
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+  openChallenge({phrase:"getoff", action:{type:"getoff"},
+    situation:"バスが止まった。ドアが開いている。今のうちに！",
+    say:"「<b>降ります</b>」と言おう", isBusOff:true});
+  startBusTimer();
+}
+function paintBusTimer(){
+  var sec = Math.ceil(busRemainMs/1000);
+  $("busCount").textContent = sec;
+  $("busTbar").style.width = (busRemainMs/250) + "%";
+  $("timerCount").textContent = sec;
+  $("timerBar").style.width = (busRemainMs/250) + "%";
+}
+function startBusTimer(){
+  stopBusTimer();
+  paintBusTimer();
+  busTimerId = setInterval(function(){
+    busRemainMs = Math.max(0, busRemainMs - 100);
+    paintBusTimer();
+    if(busRemainMs <= 0) missBusStop();
+  }, 100);
+}
+function stopBusTimer(){ if(busTimerId){ clearInterval(busTimerId); busTimerId = null; } }
+function missBusStop(){
+  stopBusTimer();
+  S.busPhase = null; S.busDest = null; S.loc = "nexttown";
+  advance(30, 8, 8);
+  closePanel(true);
+  bubble = null;
+  message = "<b>降りられなかった…！</b>バスは次の町（다음 마을）まで来てしまった。帰りのバスに乗って戻ろう。今度は降りるときに「내려요」だよ。";
+  sfx("fail");
+  render();
+}
+function reopenBusOff(){
+  if(S.busPhase !== "arrival") return;
+  openChallenge({phrase:"getoff", action:{type:"getoff"},
+    situation:"バスが止まっている。ドアが閉まる前に！",
+    say:"「<b>降ります</b>」と言おう", isBusOff:true});
+}
+
+/* ================= 入力パネル ================= */
+var pending = null, panelOpen = false, hintStage = 0, recognition = null, listening = false;
+function openChallenge(ch){
+  pending = ch; hintStage = 0; panelOpen = true;
+  $("panelSituation").textContent = ch.situation;
+  $("panelSay").innerHTML = ch.say;
+  $("hintBox").textContent = "分からなかったら下のヒントを少しずつ開けてね。";
+  $("hintBtn").disabled = false;
+  $("hintBtn").textContent = "ヒントを見る";
+  $("listenBtn").disabled = true;
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "";
+  $("transcript").innerHTML = "<small>聞き取った言葉がここに出るよ</small>—";
+  $("writeInput").value = "";
+  $("timerLine").classList.toggle("show", !!ch.isBusOff);
+  setMode(S.mode || "voice");
+  $("overlay").classList.add("show");
+  sfx("open");
+  render();
+}
+function closePanel(silent){
+  stopListening();
+  panelOpen = false;
+  /* バス降車の制限時間中は、閉じてもタイマーと状態はそのまま続く */
+  if(!(pending && pending.isBusOff)) pending = null;
+  $("overlay").classList.remove("show");
+  if(!silent) sfx("close");
+  render();
+}
+$("closePanel").addEventListener("click", function(){
+  var wasBus = pending && pending.isBusOff;
+  closePanel(false);
+  if(wasBus){
+    message = "パネルを閉じたけど、バスは待ってくれない！<b>制限時間は進んでいるよ。</b>「降りる！」ボタンからもう一度言おう。";
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+});
+$("overlay").addEventListener("click", function(e){
+  if(e.target === $("overlay")) $("closePanel").click();
+});
+$("busReopen").addEventListener("click", function(){ ensureAudio(); sfx("tap"); reopenBusOff(); });
+
+$("hintBtn").addEventListener("click", function(){
+  ensureAudio(); sfx("tap");
+  if(!pending) return;
+  var p = PHRASES[pending.phrase];
+  hintStage++;
+  if(hintStage === 1){
+    $("hintBox").innerHTML = 'カタカナ読みの目安：<span class="kana">'+esc(p.kana)+'</span>';
+    $("hintBtn").textContent = "もっとヒント（韓国語を見る）";
+  }else if(hintStage === 2){
+    $("hintBox").innerHTML = '<span class="ko">'+esc(p.ko)+'</span><br><span class="kana">'
+      + esc(p.kana) + " ＝ " + esc(p.jp) + "</span>";
+    $("hintBtn").textContent = "ヒントはここまで";
+    $("hintBtn").disabled = true;
+    $("listenBtn").disabled = false;
+  }
+});
+$("listenBtn").addEventListener("click", function(){
+  ensureAudio();
+  if(!pending) return;
+  speakKo(PHRASES[pending.phrase].accept[0]);
+});
+function speakKo(text){
+  try{
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR"; u.rate = 0.82;
+    var voices = speechSynthesis.getVoices();
+    for(var i=0;i<voices.length;i++){
+      if(voices[i].lang && voices[i].lang.toLowerCase().indexOf("ko") === 0){ u.voice = voices[i]; break; }
+    }
+    duckBgm(true);
+    u.onend = function(){ duckBgm(false); };
+    u.onerror = function(){ duckBgm(false); };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){ duckBgm(false); }
+}
+
+/* モード切替 */
+function setMode(mode){
+  S.mode = mode; save();
+  $("tabVoice").setAttribute("aria-selected", mode==="voice");
+  $("tabWrite").setAttribute("aria-selected", mode==="write");
+  $("voicePane").hidden = mode !== "voice";
+  $("writePane").hidden = mode !== "write";
+  if(mode !== "voice") stopListening();
+}
+$("tabVoice").addEventListener("click", function(){ ensureAudio(); sfx("tap"); setMode("voice"); });
+$("tabWrite").addEventListener("click", function(){ ensureAudio(); sfx("tap"); setMode("write");
+  setTimeout(function(){ $("writeInput").focus(); }, 60); });
+
+/* 判定 */
+function normalize(s){
+  return String(s||"").replace(/[\s。、,.!?？！~〜・「」『』()（）]/g,"").toLowerCase();
+}
+function judge(text){
+  if(!pending) return;
+  var p = PHRASES[pending.phrase];
+  var n = normalize(text);
+  var matched = null;
+  for(var i=0;i<p.accept.length;i++){
+    if(n.indexOf(normalize(p.accept[i])) >= 0){ matched = p.accept[i]; break; }
+  }
+  var fb = $("feedback");
+  if(matched){
+    learn(matched, p.jp, p.kana);
+    fb.className = "feedback show ok";
+    fb.innerHTML = "⭕ 通じた！「<b>"+esc(matched)+"</b>」＝ "+esc(p.jp);
+    sfx("success");
+    var action = pending.action;
+    setTimeout(function(){
+      panelOpen = false; pending = null;
+      $("overlay").classList.remove("show");
+      doAction(action, matched);
+      window.scrollTo({top:0, behavior:"smooth"});
+    }, 850);
+  }else{
+    fb.className = "feedback show ng";
+    fb.innerHTML = "伝わらなかったみたい…。聞き取れたのは「"+esc(text||"（なし）")
+      +"」。もう一度言ってみるか、ヒントを開けてみよう。書くモードでもOKだよ。";
+    sfx("fail");
+  }
+}
+
+/* 音声認識 */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function stopListening(){
+  if(recognition && listening){ try{ recognition.stop(); }catch(e){} }
+  listening = false;
+  $("micBtn").classList.remove("listening");
+  $("micLab").textContent = "タップして韓国語で話してね";
+  duckBgm(false);
+}
+$("micBtn").addEventListener("click", function(){
+  ensureAudio();
+  if(listening){ stopListening(); return; }
+  if(!SR){
+    var fb = $("feedback");
+    fb.className = "feedback show info";
+    fb.innerHTML = "このブラウザでは音声認識が使えないみたい。書くモードに切り替えたよ。ハングルで入力してね。";
+    setMode("write");
+    setTimeout(function(){ $("writeInput").focus(); }, 60);
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = "ko-KR";
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 3;
+  var finalText = "";
+  recognition.onstart = function(){
+    listening = true;
+    $("micBtn").classList.add("listening");
+    $("micLab").textContent = "聞いているよ…韓国語で話してね（タップで停止）";
+    duckBgm(true);
+  };
+  recognition.onresult = function(ev){
+    var interim = "";
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+      else interim += ev.results[i][0].transcript;
+    }
+    $("transcript").innerHTML = "<small>聞き取った言葉</small>" + esc(finalText + interim || "…");
+  };
+  recognition.onerror = function(ev){
+    var fb = $("feedback");
+    fb.className = "feedback show info";
+    if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+      fb.innerHTML = "マイクが許可されていないみたい。ブラウザの設定でマイクを許可するか、書くモードで入力してね。";
+    }else if(ev.error === "no-speech"){
+      fb.innerHTML = "声が聞こえなかったよ。もう一度マイクをタップして、はっきり言ってみて。";
+    }else{
+      fb.innerHTML = "音声認識でエラーが出たよ（"+esc(ev.error)+"）。もう一度試すか、書くモードを使ってね。";
+    }
+  };
+  recognition.onend = function(){
+    var wasListening = listening;
+    stopListening();
+    if(finalText.trim()){
+      $("transcript").innerHTML = "<small>聞き取った言葉</small>" + esc(finalText);
+      judge(finalText);
+    }else if(wasListening && panelOpen){
+      /* 何も聞き取れなかった場合はそのまま再挑戦できる */
+    }
+  };
+  try{ recognition.start(); }catch(e){ stopListening(); }
+});
+
+/* 書くモード */
+$("writeGo").addEventListener("click", function(){
+  ensureAudio();
+  var v = $("writeInput").value.trim();
+  if(!v){
+    var fb = $("feedback");
+    fb.className = "feedback show info";
+    fb.textContent = "ハングルで入力してね。例：가요";
+    return;
+  }
+  judge(v);
+});
+$("writeInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); $("writeGo").click(); }
+});
+
+/* ================= 設定・リセット ================= */
+$("bgmBtn").addEventListener("click", function(){
+  ensureAudio();
+  S.bgm = !S.bgm;
+  if(bgmGain && AC) bgmGain.gain.linearRampToValueAtTime(S.bgm ? (ducked?0.02:0.16) : 0, AC.currentTime+0.15);
+  save(); render();
+});
+$("sfxBtn").addEventListener("click", function(){
+  ensureAudio();
+  S.sfx = !S.sfx;
+  if(sfxGain) sfxGain.gain.value = S.sfx ? 0.5 : 0;
+  save(); render();
+  if(S.sfx) sfx("tap");
+});
+var resetArmed = false, resetTimer = null;
+$("resetBtn").addEventListener("click", function(){
+  ensureAudio();
+  if(!resetArmed){
+    resetArmed = true;
+    $("resetBtn").textContent = "本当に最初からやり直す？（もう一度タップ）";
+    resetTimer = setTimeout(function(){
+      resetArmed = false; $("resetBtn").textContent = "最初からやり直す";
+    }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed = false;
+  $("resetBtn").textContent = "最初からやり直す";
+  stopBusTimer(); closePanel(true);
+  var keep = {bgm:S.bgm, sfx:S.sfx, mode:S.mode};
+  S = freshState(); S.bgm = keep.bgm; S.sfx = keep.sfx; S.mode = keep.mode;
+  bubble = null;
+  message = "新しい1日が始まる。まずは「<b>起きます</b>」と言って起きよう。";
+  save(); render();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+/* ================= 初期表示 ================= */
+if(S.busPhase === "arrival" || S.busPhase === "riding"){
+  /* 保存時点でバスに乗っていたら、降車イベントから再開 */
+  S.loc = "bus"; S.busPhase = "riding";
+  message = "バスに乗っているところから再開。まもなく目的地に着くよ。";
+  render();
+  setTimeout(arriveBus, 2500);
+}else if(!S.awake){
+  message = S.day === 1 && Object.keys(S.learned).length === 0
+    ? "韓国語が話せないと生活が進まない町へようこそ。まずは「<b>起きます</b>」と言って起きよう。音声モードが基本、伝わらなければ書くモードへ。"
+    : "朝だ。「<b>起きます</b>」と言って起きよう。";
+  render();
+}else{
+  message = "おかえり！続きから遊べるよ。町の地図で行き先を選んで、韓国語で言って移動しよう。";
+  render();
+}
+</script>
+</body>
+</html>
