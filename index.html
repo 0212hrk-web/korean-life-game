@@ -241,6 +241,11 @@ details.howto p{margin:4px 0 8px;line-height:1.65;color:var(--dim)}
 .book .pkana{margin-left:6px;font-size:12px;font-weight:700;color:#8a5a44}
 .book .pjp{display:block;font-size:14px;color:var(--dim)}
 .book .stars{flex:none;font-size:14px;color:var(--sun)}
+.book ul.counts{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.book ul.counts li{border-radius:16px;background:var(--surface-alt);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.book .countko{font-weight:900}
+.book .countkana{font-size:12px;font-weight:700;color:var(--dim)}
+.book .countjp{margin-left:auto;font-size:13px;font-weight:900;color:var(--dim)}
 .book h4{margin:20px 0 0;font-weight:900}
 .book .wordsempty{margin:4px 0 0;font-size:14px;color:var(--dim)}
 .book ul.words{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
@@ -275,6 +280,7 @@ details.howto p{margin:4px 0 8px;line-height:1.65;color:var(--dim)}
 .timerbox .tfill{height:100%;border-radius:999px;background:var(--danger);transition:width 1s linear}
 .promptjp{margin:0;text-align:center;font-size:18px;font-weight:700;line-height:1.4}
 .promptmean{margin:4px 0 0;text-align:center;font-size:14px;color:var(--dim)}
+.subprompt{margin:6px auto 0;max-width:360px;text-align:center;font-size:13px;font-weight:700;line-height:1.6;color:#8a5a44}
 .hintbox{margin-top:16px;border-radius:16px;background:var(--surface-alt);padding:12px 16px;text-align:center}
 .hintbox .kana{margin:0;font-size:16px;font-weight:700;color:#8a5a44}
 .hintbox .korow{margin-top:4px;display:flex;align-items:center;justify-content:center;gap:12px}
@@ -318,6 +324,48 @@ details.howto p{margin:4px 0 8px;line-height:1.65;color:var(--dim)}
 .minimized .t2{display:block;font-size:12px;font-weight:700;opacity:.9}
 .minimized button{flex:none;border-radius:999px;background:#fff;padding:8px 16px;font-weight:900;color:#a41623}
 
+
+/* 公園の遊具 */
+.equipment{margin-top:16px}
+.equipnote{margin:4px 0 0;font-size:12px;font-weight:700;color:var(--dim)}
+.equipgrid{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:380px){.equipgrid{grid-template-columns:repeat(2,1fr)}}
+.equipcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+  border:2px solid var(--border);border-radius:16px;background:#fff;padding:8px 4px 10px;min-height:0}
+.equipcard:active{transform:scale(.96)}
+.equipcard .art{display:block;width:100%;max-width:104px}
+.equipcard .art svg{width:100%;height:auto;display:block}
+.equipcard .eqjp{font-size:13.5px;font-weight:900;line-height:1.25;white-space:nowrap}
+.equipcard .eqhidden{border-radius:999px;background:var(--surface-alt);padding:1px 10px;
+  font-size:12px;font-weight:900;color:var(--dim);letter-spacing:.15em}
+.equipcard .eqplayed{position:absolute;right:6px;top:6px;border-radius:999px;background:#3e8e5a;
+  padding:1px 8px;font-size:11px;font-weight:900;color:#fff}
+.playresult{text-align:center}
+.playstage{margin:-20px -20px 0;background:linear-gradient(to bottom,#a8dcf0 0%,#d8f3dc 72%,#9ccc7a 72.5%,#7fb069 100%);
+  padding:10px 16px 2px}
+.playstage svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.playresult .playko{margin:12px 0 0;font-size:24px;font-weight:900;line-height:1.35}
+.playresult .playkana{margin:2px 0 0;font-size:13px;font-weight:700;color:#8a5a44}
+.playresult .playjp{margin:4px 0 0;font-size:16px;font-weight:900}
+.playresult .playmeta{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--dim)}
+.playresult .listenrow{margin-top:10px}
+.playgrid{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.playgrid button{border-radius:16px;padding:12px;font-weight:900}
+.playgrid .again{background:#3e8e5a;color:#fff}
+.playgrid .choose{border:2px solid var(--border);background:#fff}
+.playgrid small{display:block;font-size:12px;font-weight:700;opacity:.9}
+.playgrid .choose small{color:var(--dim);opacity:1}
+/* 表現一覧の遊具 */
+.book ul.equipmentlist{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.book ul.equipmentlist li{display:flex;align-items:center;gap:10px;border-radius:16px;
+  background:var(--surface-alt);padding:6px 12px}
+.book ul.equipmentlist .eqthumb{flex:none;width:52px}
+.book ul.equipmentlist .eqthumb svg{width:100%;height:auto;display:block}
+.book ul.equipmentlist .eqinfo{min-width:0;flex:1}
+.book ul.equipmentlist .eqko{font-weight:900}
+.book ul.equipmentlist .eqkana{margin-left:6px;font-size:12px;font-weight:700;color:#8a5a44}
+.book ul.equipmentlist .eqjp{display:block;font-size:14px;color:var(--dim)}
+.book ul.equipmentlist .eqcount{flex:none;font-size:12px;font-weight:900;color:#3e8e5a}
 
 /* 町の人 */
 .fieldnote{margin:6px 4px 0;font-size:12px;font-weight:700;color:var(--dim)}
@@ -408,8 +456,24 @@ details.howto p{margin:4px 0 8px;line-height:1.65;color:var(--dim)}
 @keyframes person-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .anim-person-bob{animation:person-bob 2.2s ease-in-out infinite}
 @keyframes heart-float{0%{transform:translateY(10px) scale(.6);opacity:0}25%{opacity:1}100%{transform:translateY(-46px) scale(1.15) rotate(10deg);opacity:0}}
+/* 遊具で遊んでいる動き（SVGのグループを動かす） */
+.anim-equip-slide,.anim-equip-swing,.anim-equip-seesaw,.anim-equip-hang,.anim-equip-climb,.anim-equip-bounce,.anim-equip-mat{transform-box:view-box}
+@keyframes equip-slide{0%{transform:translate(0,0)}55%{transform:translate(36px,27px)}100%{transform:translate(42px,30px)}}
+.anim-equip-slide{animation:equip-slide 1.7s ease-in-out infinite alternate}
+@keyframes equip-swing{0%{transform:rotate(-15deg)}100%{transform:rotate(15deg)}}
+.anim-equip-swing{animation:equip-swing 1.15s ease-in-out infinite alternate}
+@keyframes equip-seesaw{0%{transform:rotate(-9deg)}100%{transform:rotate(9deg)}}
+.anim-equip-seesaw{animation:equip-seesaw 1.05s ease-in-out infinite alternate}
+@keyframes equip-hang{0%{transform:rotate(-8deg)}100%{transform:rotate(8deg)}}
+.anim-equip-hang{animation:equip-hang 1.3s ease-in-out infinite alternate}
+@keyframes equip-climb{0%{transform:translate(0,10px)}100%{transform:translate(7px,-12px)}}
+.anim-equip-climb{animation:equip-climb 1.5s ease-in-out infinite alternate}
+@keyframes equip-bounce{0%{transform:translateY(0)}45%{transform:translateY(-30px)}100%{transform:translateY(0)}}
+.anim-equip-bounce{animation:equip-bounce .95s ease-in-out infinite}
+@keyframes equip-mat{0%{transform:scaleY(1)}18%{transform:scaleY(.72)}45%{transform:scaleY(1.08)}100%{transform:scaleY(1)}}
+.anim-equip-mat{animation:equip-mat .95s ease-in-out infinite}
 .anim-heart-float{animation:heart-float 1.8s ease-out infinite}
-@media(prefers-reduced-motion:reduce){.anim-pop,.anim-shake,.anim-bob,.micbtn.listening,.anim-person-bob,.anim-heart-float{animation:none}}
+@media(prefers-reduced-motion:reduce){.anim-pop,.anim-shake,.anim-bob,.micbtn.listening,.anim-person-bob,.anim-heart-float,.anim-equip-slide,.anim-equip-swing,.anim-equip-seesaw,.anim-equip-hang,.anim-equip-climb,.anim-equip-bounce,.anim-equip-mat{animation:none}}
 </style>
 </head>
 <body>
@@ -487,6 +551,13 @@ var PHRASES = [
   { id: "thanks-casual", ko: "고마워", jp: "ありがとう（タメ口）", kana: "コマウォ", cat: "タメ口", variants: ["고마워", "고맙다"] },
   { id: "see-you-casual", ko: "또 봐", jp: "またね（タメ口）", kana: "ト パ", cat: "タメ口", variants: ["또 봐", "또 만나", "다음에 봐"] },
   { id: "good-night-casual", ko: "잘 자", jp: "おやすみ（タメ口）", kana: "チャル ジャ", cat: "タメ口", variants: ["잘 자"] },
+  // 公園の遊具（名前を言えたら遊べる。判定は parsePlayInput）
+  { id: "play-slide", ko: "미끄럼틀", jp: "すべり台", kana: "ミックロムトゥル", cat: "公園", variants: ["미끄럼틀", "미끄럼틀 타고 싶어요", "미끄럼틀에서 놀고 싶어요"] },
+  { id: "play-swing", ko: "그네", jp: "ブランコ", kana: "クネ", cat: "公園", variants: ["그네", "그네 타고 싶어요", "그네에서 놀고 싶어요"] },
+  { id: "play-seesaw", ko: "시소", jp: "シーソー", kana: "シソ", cat: "公園", variants: ["시소", "시소 타고 싶어요", "시소에서 놀고 싶어요"] },
+  { id: "play-bar", ko: "철봉", jp: "鉄棒", kana: "チョルボン", cat: "公園", variants: ["철봉", "철봉 타고 싶어요", "철봉에서 놀고 싶어요", "철봉에 매달리고 싶어요"] },
+  { id: "play-jungle", ko: "정글짐", jp: "ジャングルジム", kana: "チョングルジム", cat: "公園", variants: ["정글짐", "정글짐 타고 싶어요", "정글짐에서 놀고 싶어요", "정글짐에 올라가고 싶어요"] },
+  { id: "play-trampoline", ko: "트램펄린", jp: "トランポリン", kana: "トゥレムポリン", cat: "公園", variants: ["트램펄린", "트램펄린 타고 싶어요", "트램펄린에서 놀고 싶어요", "트램펄린에서 뛰고 싶어요"] },
 ];
 
 var phraseById = function(id){ return PHRASES.find(function(p){return p.id===id;}) || PHRASES[0]; };
@@ -876,6 +947,33 @@ var PRODUCTS = [
   { id: "milk", ko: "우유", jp: "牛乳", kana: "ウユ", price: 2000, kind: "drink", shop: "conv", color: "#b8c9d9" },
 ];
 var productById = function(id){ return PRODUCTS.find(function(p){return p.id===id;}) || PRODUCTS[0]; };
+
+/* 公園の遊具: 名前（韓国語・読み方・日本語）は PHRASES の play-* と対応させる。
+   result は遊べたときの表示と読み上げ。aliases は聞き取りゆれの受け入れ。 */
+var PLAY_EQUIPMENT = [
+  { id: "slide", color: "#e63946",
+    resultKo: "미끄럼틀을 탔어요!", resultKana: "ミックロムトゥルル タッソヨ",
+    resultJp: "すべり台をすべった！", aliases: ["미끄럼틀"] },
+  { id: "swing", color: "#2a7fbe",
+    resultKo: "그네를 탔어요!", resultKana: "クネルル タッソヨ",
+    resultJp: "ブランコに乗った！", aliases: ["그네"] },
+  { id: "seesaw", color: "#f08c2e",
+    resultKo: "시소를 탔어요!", resultKana: "シソルル タッソヨ",
+    resultJp: "シーソーに乗った！", aliases: ["시소"] },
+  { id: "bar", color: "#7b5ea7",
+    resultKo: "철봉에 매달렸어요!", resultKana: "チョルボンエ メダルリョッソヨ",
+    resultJp: "鉄棒にぶら下がった！", aliases: ["철봉"] },
+  { id: "jungle", color: "#3e8e5a",
+    resultKo: "정글짐에 올라갔어요!", resultKana: "チョングルジメ オルラガッソヨ",
+    resultJp: "ジャングルジムに登った！", aliases: ["정글짐"] },
+  { id: "trampoline", color: "#e75480",
+    resultKo: "트램펄린에서 뛰었어요!", resultKana: "トゥレムポリンエソ トゥィオッソヨ",
+    resultJp: "トランポリンで跳んだ！", aliases: ["트램펄린", "트램폴린", "트램플린"] },
+];
+var equipmentById = function(id){
+  return PLAY_EQUIPMENT.find(function(e){ return e.id === id; }) || PLAY_EQUIPMENT[0];
+};
+var equipmentPhrase = function(eq){ return phraseById("play-" + eq.id); };
 
 // 値段の読み上げ（NPCが答える）
 var PRICE_LINES = {
@@ -1371,6 +1469,47 @@ var sfxFriend = function(){ sfx(function(_c,d,t){
     [96, 93, 96].forEach(function(n, i){ tone(d, n, t + 0.5 + i * 0.16, 0.22, "sine", 0.1); });
   }); };
 
+// 公園の遊具で遊ぶときの効果音（遊具ごとに違う音）
+var sfxPlayEquipment = function(id){ sfx(function(_c,d,t){
+    if(id === "slide"){
+      // すべり降りるヒューン＋風の音
+      tone(d, 88, t, 0.55, "sine", 0.18, 64);
+      noise(d, t + 0.05, 0.5, 0.06, 1600, "bandpass");
+      tone(d, 76, t + 0.55, 0.22, "triangle", 0.2);
+      tone(d, 81, t + 0.68, 0.3, "triangle", 0.2);
+    }else if(id === "swing"){
+      // ブランコのゆれに合わせた往復の音
+      for(var i = 0; i < 4; i++){
+        tone(d, i % 2 ? 69 : 76, t + i * 0.28, 0.3, "sine", 0.14, i % 2 ? 76 : 69);
+      }
+    }else if(id === "seesaw"){
+      // ギッタン、バッタン
+      tone(d, 62, t, 0.18, "triangle", 0.22, 55);
+      tone(d, 67, t + 0.3, 0.18, "triangle", 0.22, 60);
+      tone(d, 62, t + 0.6, 0.18, "triangle", 0.22, 55);
+      tone(d, 72, t + 0.9, 0.32, "triangle", 0.2);
+    }else if(id === "bar"){
+      // 鉄棒の金属音
+      tone(d, 93, t, 0.5, "sine", 0.12);
+      tone(d, 100, t, 0.34, "sine", 0.06);
+      tone(d, 88, t + 0.35, 0.5, "sine", 0.1);
+      tone(d, 95, t + 0.35, 0.34, "sine", 0.05);
+    }else if(id === "jungle"){
+      // 登っていく足音と音階
+      var notes = [67, 71, 74, 79, 83];
+      notes.forEach(function(n, i){
+        tone(d, n, t + i * 0.17, 0.24, "triangle", 0.18);
+        noise(d, t + i * 0.17, 0.05, 0.07, 700, "lowpass");
+      });
+    }else{
+      // トランポリンのボヨンボヨン
+      for(var j = 0; j < 3; j++){
+        tone(d, 57, t + j * 0.34, 0.3, "sine", 0.24, 76);
+        tone(d, 76, t + j * 0.34 + 0.15, 0.18, "sine", 0.12, 62);
+      }
+    }
+  }); };
+
 /* ===== 場面ごとの背景イラスト（SVG） ===== */
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function signSVG(x,y,w,text,fill){
@@ -1581,6 +1720,19 @@ function parkScene(night){
       + '<circle cx="-20" cy="-34" r="18" fill="'+(night?"#357a4f":"#57ab74")+'"/>'
       + '<circle cx="20" cy="-34" r="18" fill="'+(night?"#2e6b45":"#3e8e5a")+'"/></g>';
   });
+  // すべり台とブランコ
+  s += '<g><line x1="34" y1="102" x2="34" y2="152" stroke="#8a8a8a" stroke-width="4"/>'
+    + '<line x1="52" y1="102" x2="52" y2="152" stroke="#8a8a8a" stroke-width="4"/>'
+    + '<line x1="34" y1="118" x2="52" y2="118" stroke="#8a8a8a" stroke-width="3"/>'
+    + '<line x1="34" y1="134" x2="52" y2="134" stroke="#8a8a8a" stroke-width="3"/>'
+    + '<path d="M52 102 L104 148 L104 156 L52 112 Z" fill="#e63946"/>'
+    + '<path d="M52 102 L104 148" stroke="#f2b134" stroke-width="4" fill="none"/></g>'
+    + '<g><line x1="292" y1="152" x2="306" y2="100" stroke="#5a7a8a" stroke-width="4"/>'
+    + '<line x1="368" y1="152" x2="354" y2="100" stroke="#5a7a8a" stroke-width="4"/>'
+    + '<line x1="300" y1="100" x2="360" y2="100" stroke="#5a7a8a" stroke-width="4"/>'
+    + '<line x1="320" y1="100" x2="320" y2="134" stroke="#8a8a8a" stroke-width="2.5"/>'
+    + '<line x1="340" y1="100" x2="340" y2="134" stroke="#8a8a8a" stroke-width="2.5"/>'
+    + '<rect x="314" y="134" width="32" height="6" rx="3" fill="#2a7fbe"/></g>';
   s += '<rect x="164" y="138" width="74" height="8" rx="3" fill="#a9713f"/>'
     + '<rect x="164" y="124" width="74" height="7" rx="3" fill="#a9713f"/>'
     + '<rect x="170" y="146" width="6" height="16" fill="#7a4a2b"/>'
@@ -1677,6 +1829,72 @@ function sceneBackgroundSVG(scene, minutes, label){
     inner += '<rect width="400" height="180" fill="#2b2d42" opacity="0.22"/>';
   }
   return '<svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+esc(label || "場面の背景")+'">'+inner+'</svg>';
+}
+
+/* 公園の遊具イラスト。animated=true のとき遊んでいる動きが付く。 */
+function equipPlayerSVG(x, y){
+  return '<g transform="translate('+x+' '+y+')">'
+    + '<circle cx="0" cy="-13" r="7" fill="#f8d7b8"/>'
+    + '<path d="M-7 -14a7 7 0 0 1 14 0c-2-3-4-4-7-4s-5 1-7 4z" fill="#3a2a20"/>'
+    + '<rect x="-6" y="-6" width="12" height="13" rx="5" fill="#e63946"/>'
+    + '<line x1="-3" y1="7" x2="-5" y2="15" stroke="#2b2d42" stroke-width="3.4" stroke-linecap="round"/>'
+    + '<line x1="3" y1="7" x2="6" y2="15" stroke="#2b2d42" stroke-width="3.4" stroke-linecap="round"/></g>';
+}
+function equipmentArtSVG(eq, animated){
+  var ground = '<ellipse cx="60" cy="82" rx="46" ry="5" fill="rgba(62,142,90,.35)"/>';
+  var body = "";
+  if(eq.id === "slide"){
+    body = '<line x1="26" y1="22" x2="26" y2="80" stroke="#8a8a8a" stroke-width="4"/>'
+      + '<line x1="42" y1="22" x2="42" y2="80" stroke="#8a8a8a" stroke-width="4"/>'
+      + '<line x1="26" y1="40" x2="42" y2="40" stroke="#8a8a8a" stroke-width="3"/>'
+      + '<line x1="26" y1="56" x2="42" y2="56" stroke="#8a8a8a" stroke-width="3"/>'
+      + '<line x1="26" y1="71" x2="42" y2="71" stroke="#8a8a8a" stroke-width="3"/>'
+      + '<path d="M42 22 L102 72 L102 80 L42 32 Z" fill="'+eq.color+'"/>'
+      + '<path d="M42 22 L102 72" stroke="#f2b134" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+      + '<g'+(animated ? ' class="anim-equip-slide"' : '')+'>' + equipPlayerSVG(48, 22) + '</g>';
+  }else if(eq.id === "swing"){
+    body = '<line x1="18" y1="80" x2="34" y2="14" stroke="#5a7a8a" stroke-width="4.5" stroke-linecap="round"/>'
+      + '<line x1="102" y1="80" x2="86" y2="14" stroke="#5a7a8a" stroke-width="4.5" stroke-linecap="round"/>'
+      + '<line x1="26" y1="14" x2="94" y2="14" stroke="#5a7a8a" stroke-width="4.5" stroke-linecap="round"/>'
+      + '<g'+(animated ? ' class="anim-equip-swing" style="transform-origin:60px 14px"' : '')+'>'
+      + '<line x1="48" y1="14" x2="48" y2="56" stroke="#8a8a8a" stroke-width="2.6"/>'
+      + '<line x1="72" y1="14" x2="72" y2="56" stroke="#8a8a8a" stroke-width="2.6"/>'
+      + '<rect x="42" y="56" width="36" height="6" rx="3" fill="'+eq.color+'"/>'
+      + equipPlayerSVG(60, 42) + '</g>';
+  }else if(eq.id === "seesaw"){
+    body = '<polygon points="60,52 46,80 74,80" fill="#5a7a8a"/>'
+      + '<g'+(animated ? ' class="anim-equip-seesaw" style="transform-origin:60px 54px"' : '')+'>'
+      + '<rect x="12" y="50" width="96" height="7" rx="3.5" fill="'+eq.color+'"/>'
+      + '<rect x="16" y="43" width="18" height="7" rx="3" fill="#2a7fbe"/>'
+      + '<rect x="86" y="43" width="18" height="7" rx="3" fill="#e75480"/>'
+      + '<line x1="40" y1="50" x2="40" y2="40" stroke="#5a5a5a" stroke-width="3"/>'
+      + '<line x1="80" y1="50" x2="80" y2="40" stroke="#5a5a5a" stroke-width="3"/>'
+      + equipPlayerSVG(25, 30) + '</g>';
+  }else if(eq.id === "bar"){
+    body = '<line x1="24" y1="80" x2="24" y2="20" stroke="#5a7a8a" stroke-width="4.5" stroke-linecap="round"/>'
+      + '<line x1="96" y1="80" x2="96" y2="20" stroke="#5a7a8a" stroke-width="4.5" stroke-linecap="round"/>'
+      + '<line x1="18" y1="20" x2="102" y2="20" stroke="'+eq.color+'" stroke-width="5" stroke-linecap="round"/>'
+      + '<g'+(animated ? ' class="anim-equip-hang" style="transform-origin:60px 20px"' : '')+'>'
+      + '<line x1="52" y1="20" x2="55" y2="38" stroke="#f8d7b8" stroke-width="4" stroke-linecap="round"/>'
+      + '<line x1="68" y1="20" x2="65" y2="38" stroke="#f8d7b8" stroke-width="4" stroke-linecap="round"/>'
+      + equipPlayerSVG(60, 52) + '</g>';
+  }else if(eq.id === "jungle"){
+    body = '<path d="M16 80 A46 52 0 0 1 104 80" fill="none" stroke="'+eq.color+'" stroke-width="4"/>'
+      + '<path d="M30 80 A32 40 0 0 1 90 80" fill="none" stroke="#57ab74" stroke-width="3.4"/>'
+      + '<path d="M44 80 A18 27 0 0 1 76 80" fill="none" stroke="'+eq.color+'" stroke-width="3.4"/>'
+      + '<line x1="18" y1="62" x2="102" y2="62" stroke="#57ab74" stroke-width="3.4"/>'
+      + '<line x1="30" y1="44" x2="90" y2="44" stroke="'+eq.color+'" stroke-width="3.4"/>'
+      + '<line x1="60" y1="28" x2="60" y2="80" stroke="#57ab74" stroke-width="3.4"/>'
+      + '<g'+(animated ? ' class="anim-equip-climb"' : '')+'>' + equipPlayerSVG(42, 52) + '</g>';
+  }else{
+    body = '<line x1="34" y1="68" x2="28" y2="80" stroke="#5a5a5a" stroke-width="4" stroke-linecap="round"/>'
+      + '<line x1="86" y1="68" x2="92" y2="80" stroke="#5a5a5a" stroke-width="4" stroke-linecap="round"/>'
+      + '<g'+(animated ? ' class="anim-equip-mat" style="transform-origin:60px 70px"' : '')+'>'
+      + '<ellipse cx="60" cy="66" rx="42" ry="10" fill="'+eq.color+'"/>'
+      + '<ellipse cx="60" cy="64" rx="33" ry="7" fill="#2b2d42"/></g>'
+      + '<g'+(animated ? ' class="anim-equip-bounce"' : '')+'>' + equipPlayerSVG(60, 46) + '</g>';
+  }
+  return '<svg viewBox="0 0 120 90" aria-hidden="true">' + ground + body + '</svg>';
 }
 
 /* ===== 町のフィールド ===== */
@@ -1831,7 +2049,7 @@ function defaultState(){
     day:1, minutes:7*60, phase:"sleeping", location:"home", money:50000,
     hunger:55, thirst:55, inventory:{bread:1, water:1}, learned:{}, learnedWords:[],
     goalsDone:[], buysToday:0, wentOut:false, mode:"voice", bgmOn:true, sfxOn:true, bgmVolume:5, sfxVolume:5,
-    townsfolk:{}, townsfolkPlacement:null,
+    townsfolk:{}, townsfolkPlacement:null, playCounts:{},
     stats:{spoken:0, bought:0, busRides:0, overshoots:0}
   };
 }
@@ -1844,6 +2062,7 @@ try{
     var base = defaultState();
     for(var k in base){ if(parsed[k] !== undefined) base[k] = parsed[k]; }
     if(!base.townsfolk) base.townsfolk = {};
+    if(!base.playCounts || typeof base.playCounts !== "object") base.playCounts = {};
     if(!(base.townsfolkPlacement && Array.isArray(base.townsfolkPlacement.people)))
       base.townsfolkPlacement = null;
     base.stats = Object.assign(defaultState().stats, parsed.stats || {});
@@ -1881,6 +2100,118 @@ function judgeInput(input, variants){
 }
 function hasHangul(s){ return /[가-힣]/.test(s); }
 
+/* 買うときの数（개＝個）。한 개=1個 〜 열 개=10個 */
+var COUNT_WORDS = [
+  { n:1, ko:"한 개", kana:"ハンゲ" },
+  { n:2, ko:"두 개", kana:"トゥゲ" },
+  { n:3, ko:"세 개", kana:"セゲ" },
+  { n:4, ko:"네 개", kana:"ネゲ" },
+  { n:5, ko:"다섯 개", kana:"タソッケ" },
+  { n:6, ko:"여섯 개", kana:"ヨソッケ" },
+  { n:7, ko:"일곱 개", kana:"イルゴッケ" },
+  { n:8, ko:"여덟 개", kana:"ヨドルゲ" },
+  { n:9, ko:"아홉 개", kana:"アホッケ" },
+  { n:10, ko:"열 개", kana:"ヨルゲ" }
+];
+/* 買う入力の判定: 数なし=1個、数を付けたらその個数。敬語・タメ口の両方を受け付け、
+   タメ口だったかどうかも返す（買えたあとに敬語の注意を出すため）。
+   例: 사요 / 세 개 사요 / 빵 세 개 사요 / 3개 사요 / 세 개 사（タメ口） */
+function parseBuyInput(input, product){
+  var n = normalize(String(input).replace(/[０-９]/g, function(c){
+    return String(c.charCodeAt(0) - 0xFF10);
+  }));
+  if(!n) return null;
+  var countMap = { "한":1, "두":2, "세":3, "네":4, "다섯":5, "여섯":6, "일곱":7,
+    "여덟":8, "아홉":9, "열":10, "열한":11, "열두":12, "열세":13, "열네":14,
+    "열다섯":15, "열여섯":16, "열일곱":17, "열여덟":18, "열아홉":19, "스물":20,
+    "하나":1, "둘":2, "셋":3, "넷":4 };
+  var politeVerbs = ["살게요", "사고싶어요", "사고싶습니다", "사겠습니다",
+    "삽니다", "살래요", "사요", "주세요"];
+  var casualVerbs = ["사고싶어", "살게", "살래", "산다", "사겠다", "줘", "사"];
+  var prod = product ? normalize(product.ko) : "";
+  var prefixes = ["저기요", "저는", "나는", "이것", "이거", "그거", "저거", "난", "전", "네"];
+  if(prod) prefixes = prefixes.concat([prod + "을", prod + "를", prod]);
+  var rest = n, changed = true;
+  while(changed){
+    changed = false;
+    for(var i = 0; i < prefixes.length; i++){
+      var pre = prefixes[i];
+      if(pre === "네" && rest.indexOf("네개") === 0) continue; /* 네 개=4個 を消さない */
+      if(rest.indexOf(pre) === 0 && rest.length > pre.length){
+        rest = rest.slice(pre.length);
+        changed = true;
+        break;
+      }
+    }
+  }
+  var count = 1, hasCount = false;
+  var m = rest.match(/^(\d+)개/);
+  if(m){
+    count = parseInt(m[1], 10);
+    hasCount = true;
+    rest = rest.slice(m[0].length);
+  }else{
+    var words = Object.keys(countMap).sort(function(a, b){ return b.length - a.length; });
+    for(var j = 0; j < words.length; j++){
+      var w = words[j];
+      if(rest.indexOf(w + "개") === 0){
+        count = countMap[w]; hasCount = true; rest = rest.slice(w.length + 1); break;
+      }
+      if((w === "하나" || w === "둘" || w === "셋" || w === "넷")
+          && rest.indexOf(w) === 0){
+        count = countMap[w]; hasCount = true; rest = rest.slice(w.length); break;
+      }
+    }
+  }
+  if(hasCount && rest.indexOf("만") === 0) rest = rest.slice(1);
+  if(!count || count < 1) return null;
+  for(var a = 0; a < politeVerbs.length; a++){
+    if(rest === politeVerbs[a]) return { count:count, casual:false };
+  }
+  for(var b = 0; b < casualVerbs.length; b++){
+    if(rest === casualVerbs[b]) return { count:count, casual:true };
+  }
+  return null;
+}
+
+/* 遊具の判定: 名前だけでも、「그네 타고 싶어요」「미끄럼틀에서 놀고 싶어요」
+   のような言い方でも通す。違う遊具の名前や関係ない文は通さない。 */
+function parsePlayInput(input, eq){
+  var n = normalize(input);
+  if(!n) return false;
+  var prefixes = ["저기요", "저는", "나는", "오늘은", "전", "난"];
+  var changed = true;
+  while(changed){
+    changed = false;
+    for(var i = 0; i < prefixes.length; i++){
+      if(n.indexOf(prefixes[i]) === 0 && n.length > prefixes[i].length){
+        n = n.slice(prefixes[i].length);
+        changed = true;
+        break;
+      }
+    }
+  }
+  var tails = ["",
+    "타고싶어요", "타고싶어", "타고싶습니다", "타요", "타", "탈래요", "탈래", "탑니다",
+    "놀고싶어요", "놀고싶어", "놀고싶습니다", "놀아요", "놀아", "놀래요", "놀래",
+    "뛰고싶어요", "뛰고싶어", "뛰어요", "뛰어", "뛸래요",
+    "올라가고싶어요", "올라가고싶어", "올라가요", "올라가",
+    "매달리고싶어요", "매달리고싶어", "매달려요", "매달려",
+    "하고싶어요", "하고싶어", "해요", "할래요"];
+  var particles = ["", "을", "를", "에서", "에"];
+  for(var a = 0; a < eq.aliases.length; a++){
+    var name = normalize(eq.aliases[a]);
+    if(n.indexOf(name) !== 0) continue;
+    var rest = n.slice(name.length);
+    for(var b = 0; b < particles.length; b++){
+      if(rest.indexOf(particles[b]) !== 0) continue;
+      var tail = rest.slice(particles[b].length);
+      if(tails.indexOf(tail) >= 0) return true;
+    }
+  }
+  return false;
+}
+
 var CLOSED_AT = 21*60;
 var BUS_FARE = 1500;
 var BUS_DESTS = [
@@ -1899,6 +2230,7 @@ var busRide = null;        /* {dest, stage} */
 var busTimer = null;
 var confirmReset = false;
 var personReply = null;  /* {personId, topicId, register, becameFriend, talks, hearts} */
+var playResult = null;   /* {equipmentId, count} 遊具で遊べたときの演出 */
 var wakeDismissed = false;
 var howtoOpen = false;
 
@@ -1951,7 +2283,7 @@ function update(fn){ state = fn(state); save(); render(); }
 // 町の人の出現配置: 日付・時間帯が変わるたびにランダムに入れ替える（保存される）。
 // 会話・返事・バス乗車中は入れ替えない。
 function ensurePlacement(){
-  if(state.phase !== "awake" || challenge || personReply || busRide) return;
+  if(state.phase !== "awake" || challenge || personReply || busRide || playResult) return;
   var slot = slotForMinutes(state.minutes);
   var p = state.townsfolkPlacement;
   if(!p || p.day !== state.day || p.slot !== slot){
@@ -2097,10 +2429,11 @@ function startChallenge(spec){
     scene: spec.scene || state.location,
     minutes: spec.minutes !== undefined ? spec.minutes : state.minutes,
     onSuccess: function(){
+      var result = (challenge && challenge.buyResult) ? challenge.buyResult : null;
       update(function(s){ return learnIn(s, spec.phraseId); });
       challenge = null;
       renderChallenge();
-      spec.onSuccess();
+      spec.onSuccess(result);
     },
     onTimeout: spec.onTimeout ? function(){
       challenge = null;
@@ -2140,12 +2473,23 @@ function challengeSucceed(heard){
   challenge.minimized = false;
   if(challenge.timer) clearInterval(challenge.timer);
   setBgmDucked(false);
-  challenge.feedback = {ok:true, msg:"伝わった！「"+heard+"」"};
+  var buyResult = challenge.buyResult;
+  var msg = "伝わった！「" + heard + "」";
+  if(buyResult && buyResult.count > 1){
+    msg += "\n" + buyResult.count + "個買えたよ（合計"
+      + fmtWon(challenge.spec.buyProduct.price * buyResult.count) + "）。";
+  }
+  if(buyResult && buyResult.casual){
+    msg += "\n買えたけど、次は敬語で言おう（사요）。";
+  }
+  challenge.feedback = {ok:true, msg:msg};
   sfxSuccess();
   playAudio("phrase-" + challenge.spec.phraseId);
   renderChallenge();
   var spec = challenge.spec;
-  setTimeout(function(){ spec.onSuccess(); }, 1100);
+  setTimeout(function(){ spec.onSuccess(); },
+    spec.successDelayMs
+      || ((buyResult && (buyResult.casual || buyResult.count > 1)) ? 1900 : 1100));
 }
 function challengeFail(heard){
   if(!challenge) return;
@@ -2186,9 +2530,33 @@ function challengeWrongRegister(){
   }
   renderChallenge();
 }
+/* 個数分の合計が所持金を超えたとき: 買わずにパネルを開いたまま言い直せる */
+function challengeBuyNoMoney(count, total){
+  if(!challenge) return;
+  sfxFail();
+  challenge.shake += 1;
+  challenge.feedback = {ok:false,
+    msg:"お金が足りないよ。" + count + "個で" + fmtWon(total)
+      + "かかるよ。数を減らして言ってみよう。\n（持ってるお金：" + fmtWon(state.money) + "）"};
+  renderChallenge();
+}
 function challengeCheck(input){
   if(!challenge || challenge.done) return;
   var spec = challenge.spec;
+  if(spec.buyProduct){
+    var parsed = parseBuyInput(input, spec.buyProduct);
+    if(!parsed){ challengeFail(input.trim()); return; }
+    var total = spec.buyProduct.price * parsed.count;
+    if(state.money < total){ challengeBuyNoMoney(parsed.count, total); return; }
+    challenge.buyResult = parsed;
+    challengeSucceed(input.trim());
+    return;
+  }
+  if(spec.playEquipment){
+    if(parsePlayInput(input, spec.playEquipment)) challengeSucceed(input.trim());
+    else challengeFail(input.trim());
+    return;
+  }
   var phrase = phraseById(spec.phraseId);
   var variants = spec.variantsOverride || phrase.variants.concat(spec.extraVariants || []);
   var correct = judgeInput(input, variants);
@@ -2344,6 +2712,7 @@ function renderChallenge(){
   }
   s += '<p class="promptjp">'+esc(spec.promptJp)+'</p>'
     + '<p class="promptmean">意味：'+esc(phrase.jp)+'</p>'
+    + (spec.subPrompt ? '<p class="subprompt">'+esc(spec.subPrompt)+'</p>' : '')
     + '<div class="hintbox">';
   if(challenge.hint >= 1) s += '<p class="kana">読み方：'+esc(phrase.kana)+'</p>';
   if(challenge.hint >= 2){
@@ -2391,7 +2760,7 @@ function renderChallenge(){
     s += '<form class="writeform" onsubmit="return writeSubmit(event)">'
       + '<label for="hangul-input">ハングルで書く</label>'
       + '<div class="row"><input id="hangul-input" lang="ko" value="'+esc(challenge.writeText)+'"'
-      + ' placeholder="예: 일어나요" autocomplete="off"'
+      + ' placeholder="'+esc(spec.writePlaceholder || "예: 일어나요")+'" autocomplete="off"'
       + ' oninput="if(challenge)challenge.writeText=this.value">'
       + '<button type="submit" class="send">伝える</button></div></form>';
   }
@@ -2509,26 +2878,38 @@ function buyItem(id){
   }
   startChallenge({
     phraseId:"buy",
+    buyProduct:p,
     promptJp:p.jp+"（"+p.ko+"）を買おう。「買います」と言って！",
+    subPrompt:"数も付けられるよ。例：세 개 사요＝3個買います（한 개・두 개・세 개…）",
+    hintNote:"数を付けるとその分買えるよ。한 개＝1個、두 개＝2個、세 개＝3個、네 개＝4個、"
+      + "다섯 개＝5個、여섯 개＝6個、일곱 개＝7個、여덟 개＝8個、아홉 개＝9個、열 개＝10個。"
+      + "「3개 사요」のように数字でもOK。お店では敬語（사요）で言おう。",
+    writePlaceholder:"예: 세 개 사요",
     extraVariants:[p.ko+" 살게요", p.ko+" 주세요"],
-    onSuccess:function(){
+    onSuccess:function(result){
+      var count = result ? result.count : 1;
+      var casual = !!(result && result.casual);
+      var total = p.price * count;
       update(function(s){
         var inv = Object.assign({}, s.inventory);
-        inv[p.id] = (inv[p.id]||0)+1;
+        inv[p.id] = (inv[p.id]||0)+count;
         var next = Object.assign({}, s, {
-          money:s.money-p.price, inventory:inv, buysToday:s.buysToday+1,
+          money:s.money-total, inventory:inv, buysToday:s.buysToday+count,
           learnedWords: s.learnedWords.indexOf(p.id) >= 0 ? s.learnedWords : s.learnedWords.concat([p.id]),
-          stats:Object.assign({}, s.stats, {bought:s.stats.bought+1})
+          stats:Object.assign({}, s.stats, {bought:s.stats.bought+count})
         });
         next = advanceIn(next, 10, -2, -3);
         if(next.buysToday >= 2) next = goalIn(next, "buy2");
         return next;
       });
       var line = lineById("npc-thanks-reply");
-      dialogue = {loc:state.location, ko:line.ko, jp:line.jp, kana:line.kana, audioId:line.id};
+      dialogue = {loc:state.location, ko:line.ko,
+        jp:line.jp + (casual ? " ※買えたけど、次は敬語で言おう（사요）。" : ""),
+        kana:line.kana, audioId:line.id};
       var buyDialogue = dialogue;
       sfxBuy();
-      showToast(p.jp+"を買った！持ち物に入ったよ。");
+      showToast(p.jp+"を"+count+"個買った！（合計"+fmtWon(total)+"）持ち物に入ったよ。"
+        + (casual ? "買えたけど、次は敬語で言おう（사요）。" : ""));
       render();
       scheduleLineAudio(buyDialogue, 450, function(){
         return dialogue === buyDialogue && !challenge;
@@ -2695,6 +3076,51 @@ function consumeItem(id){
     }
   });
 }
+/* 公園の遊具: 韓国語で名前を言えたら30分遊べる（お腹とのどが少し減る）。
+   名前だけでも「〜 타고 싶어요」「〜에서 놀고 싶어요」でもOK。何度でも遊べる。 */
+function playEquipmentTap(id){
+  var eq = equipmentById(id);
+  var phrase = equipmentPhrase(eq);
+  startChallenge({
+    phraseId: phrase.id,
+    playEquipment: eq,
+    scene: "park",
+    promptJp: phrase.jp + "で遊びたい！韓国語で遊具の名前を言って！",
+    subPrompt: "名前だけでもOK。「○○ 타고 싶어요（○○に乗りたいです）」や"
+      + "「○○에서 놀고 싶어요（○○で遊びたいです）」でも伝わるよ。",
+    hintNote: "そのまま言って（書いて）もOK。「" + phrase.ko + " 타고 싶어요」や「"
+      + phrase.ko + "에서 놀고 싶어요」でも遊べるよ。",
+    writePlaceholder: "예: ○○ 타고 싶어요",
+    successDelayMs: 1500,
+    onSuccess: function(){
+      var count = ((state.playCounts && state.playCounts[eq.id]) || 0) + 1;
+      playResult = { equipmentId: eq.id, count: count };
+      update(function(s){
+        var counts = Object.assign({}, s.playCounts);
+        counts[eq.id] = ((s.playCounts && s.playCounts[eq.id]) || 0) + 1;
+        return advanceIn(Object.assign({}, s, { playCounts: counts }), 30, -6, -8);
+      });
+      var panel = playResult;
+      sfxPlayEquipment(eq.id);
+      render();
+      scheduleLineAudio(
+        { ko: eq.resultKo, jp: eq.resultJp, kana: eq.resultKana },
+        650, function(){ return playResult === panel && !challenge; });
+    }
+  });
+}
+function closePlayResult(){
+  stopNpcVoice();
+  sfxClose();
+  playResult = null;
+  render();
+}
+function playAgain(id){
+  stopNpcVoice();
+  playResult = null;
+  render();
+  playEquipmentTap(id);
+}
 function sitBench(){
   startChallenge({
     phraseId:"sit",
@@ -2859,7 +3285,7 @@ function resetYes(){
   if(busTimer) clearTimeout(busTimer);
   if(challenge && challenge.timer) clearInterval(challenge.timer);
   stopNpcVoice();
-  challenge = null; busRide = null; moveTarget = null;
+  challenge = null; busRide = null; moveTarget = null; playResult = null;
   state = defaultState();
   dialogue = null; showBook = false; confirmReset = false; wakeDismissed = false;
   personReply = null;
@@ -2955,11 +3381,12 @@ function render(){
     + '声に出して言えたら（書くモードではハングルで書けたら）生活が進む。言えないと移動も食事もできない！'
     + 'バスは降りるときに言えないと次の町へ行ってしまうので注意。ヒントは段階的に開けるよ。'
     + '入力パネルの「閉じる」を押すと、行動を実行せずに戻って別のことを選べる（バス降車の制限時間だけは閉じても進むよ）。'
-    + 'お店や公園に着いたときと、町の人をタップしたときは、相手が最初に韓国語で話しかけてくれるよ。返事も自動で流れる。'
+    + 'お店や公園に着いたときと、町の人をタップしたときは、相手が最初に韓国語で話しかけてくれるよ。返事も自動で流れる。お店では「세 개 사요（3個買います）」のように数を付けて買うこともできるよ。'
     + 'BGMと効果音の大きさは上のスライダーで1〜10段階に変えられる。'
     + '町マップには町の人がランダムに出ていて、タップすると会話できるよ。まだ友達じゃない人とは敬語で話そう。'
     + '同じ人と3回話すと友達になって、それからはタメ口（반말）で話すのが正解になる。'
-    + '友達に敬語で話すと「あれ？友達だから敬語じゃなくていいよ」と言われるので、タメ口で言い直そう。</p></details>';
+    + '友達に敬語で話すと「あれ？友達だから敬語じゃなくていいよ」と言われるので、タメ口で言い直そう。'
+    + '公園では遊びたい遊具を選んで、韓国語で名前を言えたら30分遊べるよ（名前だけでも、「○○ 타고 싶어요」のような言い方でもOK）。</p></details>';
 
   s += '<section class="fieldwrap">'
     + townFieldHTML(state.minutes, isNextTown ? "bus" : state.location,
@@ -3029,7 +3456,24 @@ function render(){
     s += '<p class="closednote">閉店したみたい。家に帰って寝よう（コンビニは開いてるよ）。</p>';
   }
   if(loc.id === "park" && !isNextTown){
-    s += '<button type="button" class="bigbtn green" onclick="sitBench()">ベンチに座って休む（30分）</button>';
+    s += '<div class="equipment"><p class="sectionlabel">遊びたい遊具を選ぼう</p>'
+      + '<p class="equipnote">韓国語で名前を言えたら遊べるよ。言えたら30分遊んで、お腹とのどが少し減る。'
+      + '名前はヒントで少しずつ開けるよ（読み方→韓国語→音声）。</p>'
+      + '<div class="equipgrid">';
+    PLAY_EQUIPMENT.forEach(function(eq){
+      var phrase = equipmentPhrase(eq);
+      var played = (state.playCounts && state.playCounts[eq.id]) || 0;
+      s += '<button type="button" class="equipcard"'
+        + ' aria-label="'+esc(phrase.jp)+'で遊ぶ（韓国語で名前を言う）"'
+        + ' onclick="playEquipmentTap(\''+eq.id+'\')">'
+        + (played > 0 ? '<span class="eqplayed">✓ ×'+played+'</span>' : '')
+        + '<span class="art">'+equipmentArtSVG(eq, false)+'</span>'
+        + '<span class="eqjp">'+esc(phrase.jp)+'</span>'
+        + '<span class="eqhidden" aria-hidden="true">？？？</span>'
+        + '</button>';
+    });
+    s += '</div></div>'
+      + '<button type="button" class="bigbtn green" onclick="sitBench()">ベンチに座って休む（30分）</button>';
   }
   if(loc.id === "bus" && !isNextTown){
     s += '<div class="busdests"><p class="sectionlabel">バスに乗る（運賃'+fmtWon(BUS_FARE)+'）</p>'
@@ -3140,7 +3584,7 @@ function renderOverlays(learnedCount, friendCount){
       + '<h3>覚えた表現 '+learnedCount+'/'+PHRASES.length+'</h3>'
       + '<button type="button" aria-label="表現一覧を閉じる" onclick="closeBook()">✕ 閉じる</button></div>'
       + '<ul class="phrases">';
-    PHRASES.forEach(function(p){
+    PHRASES.filter(function(p){ return p.cat !== "公園"; }).forEach(function(p){
       var rec = state.learned[p.id];
       s += '<li class="'+(rec?"got":"not")+'"><span class="pinfo">';
       if(rec){
@@ -3203,6 +3647,31 @@ function renderOverlays(learnedCount, friendCount){
         + '</span>'
         + listenBtnHTML("phrase-"+casual.id, "タメ口「"+casual.ko+"」を聞く")
         + '</span></li>';
+    });
+    s += '</ul><h4>数を言って買う（개＝個）</h4>'
+      + '<p class="booknote">買うときに数を付けると、その分買えるよ。例：<span lang="ko">세 개 사요</span>＝3個買います。「3개 사요」のように数字でもOK。</p>'
+      + '<ul class="counts">';
+    COUNT_WORDS.forEach(function(c){
+      s += '<li><span class="countko" lang="ko">'+esc(c.ko)+'</span>'
+        + '<span class="countkana">'+esc(c.kana)+'</span>'
+        + '<span class="countjp">'+c.n+'個</span>'
+        + listenLineBtnHTML({ko:c.ko}, "「"+c.ko+"」を聞く") + '</li>';
+    });
+    s += '</ul><h4>公園の遊具</h4>'
+      + '<p class="booknote">公園で名前を韓国語で言えたら遊べるよ。例：<span lang="ko">그네 타고 싶어요</span>'
+      + '（ブランコに乗りたいです）、<span lang="ko">미끄럼틀에서 놀고 싶어요</span>（すべり台で遊びたいです）。</p>'
+      + '<ul class="equipmentlist">';
+    PLAY_EQUIPMENT.forEach(function(eq){
+      var phrase = equipmentPhrase(eq);
+      var played = (state.playCounts && state.playCounts[eq.id]) || 0;
+      s += '<li><span class="eqthumb">'+equipmentArtSVG(eq, false)+'</span>'
+        + '<span class="eqinfo"><span class="eqko" lang="ko">'+esc(phrase.ko)+'</span>'
+        + '<span class="eqkana">'+esc(phrase.kana)+'</span>'
+        + '<span class="eqjp">'+esc(phrase.jp)
+        + (played > 0 ? '・'+played+'回遊んだ' : '・まだ遊んでない')+'</span></span>'
+        + (played > 0 ? '<span class="eqcount">✓ ×'+played+'</span>' : '')
+        + listenBtnHTML("phrase-"+phrase.id, "「"+phrase.ko+"」（"+phrase.jp+"）を聞く")
+        + '</li>';
     });
     s += '</ul><h4>覚えた単語 '+state.learnedWords.length+'/'+PRODUCTS.length+'</h4>';
     if(state.learnedWords.length === 0){
@@ -3277,6 +3746,29 @@ function renderOverlays(learnedCount, friendCount){
         + '<small lang="ko">'+(nowFriend ? "또 봐" : "또 봐요")+'</small></button>'
         + '</div></div></div>';
     }
+  }
+  if(playResult){
+    var eq = equipmentById(playResult.equipmentId);
+    var phrase = equipmentPhrase(eq);
+    var resultLine = { ko: eq.resultKo, jp: eq.resultJp, kana: eq.resultKana };
+    s += '<div class="sheetwrap" role="dialog" aria-modal="true" aria-label="'
+      + esc(phrase.jp)+'で遊んだ">'
+      + '<div class="sheet playresult anim-pop">'
+      + '<div class="playstage">'+equipmentArtSVG(eq, true)+'</div>'
+      + '<p class="playko" lang="ko">'+esc(eq.resultKo)+'</p>'
+      + '<p class="playkana">'+esc(eq.resultKana)+'</p>'
+      + '<p class="playjp">'+esc(eq.resultJp)+'</p>'
+      + '<p class="playmeta">30分遊んだよ。お腹とのどが少し減った。'
+      + '（'+esc(phrase.jp)+'で遊んだのは'+playResult.count+'回目）</p>'
+      + '<div class="listenrow">'
+      + listenLineBtnHTML(resultLine, "「"+eq.resultKo+"」をもう一度聞く", "もう一度聞く")
+      + '</div>'
+      + '<div class="playgrid">'
+      + '<button type="button" class="again" onclick="playAgain(\''+eq.id+'\')">もう一度遊ぶ'
+      + '<small>'+esc(phrase.jp)+'・30分</small></button>'
+      + '<button type="button" class="choose" onclick="closePlayResult()">別の遊具を選ぶ'
+      + '<small>公園に戻る</small></button>'
+      + '</div></div></div>';
   }
   document.getElementById("overlayRoot").innerHTML = s;
 }
